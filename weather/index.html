@@ -347,20 +347,41 @@ function temperatureScale(temps, height) {
  return temp => height * (0.58 - (temp - mid) * 0.54 / span);
 }
 
+// Each dot has one tangent shared by the curves entering and leaving it.
+// Use the harmonic mean of adjacent changes when the trend continues.
+// At gaps or row ends, follow the one available segment.
+const handleFraction = 0.2;
+function temperatureSeries(values, step) {
+ return values.map((y, i) => {
+  const left = values[i-1], right = values[i+1];
+  let delta = 0;
+  if (y != null) {
+   if (left == null) delta = right == null ? 0 : right - y;
+   else if (right == null) delta = y - left;
+   else {
+    const before = y - left, after = right - y;
+    if (before * after > 0) delta = 2 * before * after / (before + after);
+   }
+  }
+  return {x:(i + 0.5) * step, y, dy:delta * handleFraction};
+ });
+}
+
+function temperatureCurve(a, b) {
+ const dx = (b.x - a.x) * handleFraction, direction = Math.sign(dx);
+ return `C ${a.x + dx} ${a.y + direction * a.dy} ${b.x - dx} ${b.y - direction * b.dy} ${b.x} ${b.y}`;
+}
+
 function hourPlot(hours, temps, width, height) {
  const y = temperatureScale(temps, height);
- const step = width / hours.length;
- const columns = hours.map(({temp}, i) => ({
-  x: (i + 0.5) * step,
-  y: temp === null ? null : y(temp),
-  label: temp === null ? '—' : round(temp) + '°'
- }));
+ const positions = hours.map(({temp}) => temp === null ? null : y(temp));
+ const columns = temperatureSeries(positions, width / hours.length);
  const fills = [], lines = [];
- for (let i = 1; i < columns.length; i++) {
+ for (let i = 0; i < columns.length; i++) {
   const a = columns[i - 1], b = columns[i];
-  if (a.y === null || b.y === null) continue;
-  const bend = step * 0.42;
-  const path = `M ${a.x} ${a.y} C ${a.x + bend} ${a.y} ${b.x - bend} ${b.y} ${b.x} ${b.y}`;
+  b.label = degrees(hours[i].temp);
+  if (a?.y == null || b.y === null) continue;
+  const path = `M ${a.x} ${a.y} ${temperatureCurve(a, b)}`;
   lines.push(path);
   fills.push(path + ` V ${height * 0.94} H ${a.x} Z`);
  }
@@ -917,26 +938,35 @@ function weekPlot(forecasts, temps, width, height) {
  const mid = (max + min) / 2, span = Math.max(8, max - min);
  const step = width / forecasts.length;
  const y = t => height * (0.5 - (t - mid) * 0.6 / span);
- const columns = forecasts.map((day, i) => ({
-  x: (i + 0.5) * step,
-  dots: ['high', 'low'].filter(k => day[k] !== null).map(key => ({
-   key, y: y(day[key]), label: round(day[key]) + '°'
-  }))
- }));
+ const points = key => temperatureSeries(forecasts.map(d => d[key] === null ? null : y(d[key])), step);
+ const high = points('high'), low = points('low');
+ const columns = forecasts.map((day, i) => {
+  const top = high[i], bottom = low[i];
+  // Keep the two edges of the filled range in order, even when they touch.
+  if (top.y !== null && bottom.y !== null) {
+   const gap = bottom.y - top.y, spread = Math.abs(top.dy - bottom.dy);
+   if (spread > gap && gap >= 0) {
+    top.dy *= gap / spread;
+    bottom.dy *= gap / spread;
+   }
+  }
+  const dots = [];
+  if (top.y !== null) dots.push({key:'high', y:top.y, label:degrees(day.high)});
+  if (bottom.y !== null) dots.push({key:'low', y:bottom.y, label:degrees(day.low)});
+  return {x:top.x, dots};
+ });
  const fills = [], lines = [];
  for (let i = 1; i < forecasts.length; i++) {
-  const a = forecasts[i - 1], b = forecasts[i];
-  const left = columns[i - 1].x, right = columns[i].x;
-  const c1 = left + step * 0.42, c2 = right - step * 0.42;
-  // Horizontal tangents join adjacent days without overshooting either reading.
-  const curve = (from, to) => `C ${c1} ${y(from)} ${c2} ${y(to)} ${right} ${y(to)}`;
-  if ([a.high, b.high, a.low, b.low].every(n => n !== null)) {
-   fills.push(`M ${left} ${y(a.high)} ${curve(a.high, b.high)}
-    L ${right} ${y(b.low)} C ${c2} ${y(b.low)} ${c1} ${y(a.low)} ${left} ${y(a.low)} Z`);
-  }
-  for (const key of ['high', 'low']) {
-   if (a[key] === null || b[key] === null) continue;
-   lines.push({key, d:`M ${left} ${y(a[key])} ${curve(a[key], b[key])}`});
+  const add = (key, a, b) => {
+   if (a.y === null || b.y === null) return;
+   const d = `M ${a.x} ${a.y} ${temperatureCurve(a, b)}`;
+   lines.push({key, d});
+   return d;
+  };
+  const upper = add('high', high[i-1], high[i]);
+  const lower = add('low', low[i-1], low[i]);
+  if (upper && lower) {
+   fills.push(`${upper} L ${low[i].x} ${low[i].y} ${temperatureCurve(low[i], low[i-1])} Z`);
   }
  }
  return {fills, lines, columns};
