@@ -1,27 +1,26 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f7f5"><title>Weather — Simple Forecast</title>
 <style>
-:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#202321;background:#f7f7f5}*{box-sizing:border-box}body{margin:0;padding:28px 18px}.wrap{max-width:900px;margin:32px auto}header{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:32px}h1{font-size:26px;letter-spacing:-1px;margin:0}h2{font-size:16px;letter-spacing:-.3px;margin:0 0 18px}.search{display:flex;gap:8px;flex-wrap:wrap}input{min-width:220px;flex:1;border:1px solid #dededb;border-radius:10px;background:white;padding:13px 15px;font:inherit;font-size:15px}button{background:#242725;color:white;border:0;border-radius:10px;padding:12px 19px;font:inherit;font-weight:600;cursor:pointer}button:hover{background:#444}button:focus-visible,input:focus-visible{outline:3px solid #a9c9bd}button:disabled{opacity:.5;cursor:wait}.panel{background:#fff;border:1px solid #e9e9e6;border-radius:18px;padding:26px;margin-bottom:18px}.hero{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}.location{font-size:15px;color:#666}.temp{font-size:clamp(70px,13vw,110px);letter-spacing:-8px;font-weight:500;line-height:1.15;margin:14px 0 2px}.condition{font-size:18px}.symbol{font-size:76px;line-height:1}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:30px;border-top:1px solid #eee;padding-top:22px}.stat span{display:block;font-size:12px;color:#777;margin-bottom:8px}.stat strong{font-size:17px;font-weight:600}.scroll{overflow-x:auto;padding-bottom:8px}.hours{display:flex;gap:8px;min-width:max-content}.hour{width:86px;text-align:center;background:#f7f7f5;border-radius:12px;padding:16px 10px}.hour .icon{font-size:28px;margin:12px 0}.hour strong{font-size:17px}
-.week-panel{--high:#c37241;--low:#53849b}
-.week-heading,.week-legend,.week-legend span{display:flex;align-items:center}
-.week-heading{justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.week-heading h2{margin:0}
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#202321;background:#f7f7f5}*{box-sizing:border-box}body{margin:0;padding:28px 18px}.wrap{max-width:900px;margin:32px auto}header{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:32px}h1{font-size:26px;letter-spacing:-1px;margin:0}h2{font-size:16px;letter-spacing:-.3px;margin:0 0 18px}.search{display:flex;gap:8px;flex-wrap:wrap}input{min-width:220px;flex:1;border:1px solid #dededb;border-radius:10px;background:white;padding:13px 15px;font:inherit;font-size:15px}button{background:#242725;color:white;border:0;border-radius:10px;padding:12px 19px;font:inherit;font-weight:600;cursor:pointer}button:hover{background:#444}button:focus-visible,input:focus-visible{outline:3px solid #a9c9bd}button:disabled{opacity:.5;cursor:wait}.panel{background:#fff;border:1px solid #e9e9e6;border-radius:18px;padding:26px;margin-bottom:18px}.hero{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}.location{font-size:15px;color:#666}.temp{font-size:clamp(70px,13vw,110px);letter-spacing:-8px;font-weight:500;line-height:1.15;margin:14px 0 2px}.condition{font-size:18px}.symbol{font-size:76px;line-height:1}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:30px;border-top:1px solid #eee;padding-top:22px}.stat span{display:block;font-size:12px;color:#777;margin-bottom:8px}.stat strong{font-size:17px;font-weight:600}
+.forecast-heading,.week-legend,.week-legend span{display:flex;align-items:center}
+.forecast-heading{justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.forecast-heading h2{margin:0}
 .week-legend{gap:14px;color:#585e5a;font-size:12px;margin-left:auto}
-.copy-week{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-left:8px;padding:8px 11px;font-size:12px;line-height:18px;color:#373d39;background:#f5f6f4}
-.copy-week:hover{background:#e9ede9}
-.copy-week svg{width:16px;height:16px}
-#copyStatus:not(:empty){position:fixed;z-index:5;bottom:calc(24px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);padding:11px 17px;background:#242725;color:white;border-radius:10px;font-size:14px;text-align:center;pointer-events:none;width:max-content;max-width:90vw}
-#copyHelp{font-size:14px;line-height:1.5;color:#454c48;border-top:1px solid #eff0ed;padding-top:14px;margin-top:18px}
-#saveWeek{color:#396b83;font-weight:600;white-space:nowrap}
-#weekPreview{display:block;width:100%;margin-top:10px;border:1px solid #e9e9e6;border-radius:12px}
+.copy-image{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-left:8px;padding:8px 11px;font-size:12px;line-height:18px;color:#373d39;background:#f5f6f4}
+.copy-image:hover{background:#e9ede9}
+.copy-image svg{width:16px;height:16px}
+.copy-status:not(:empty){position:fixed;z-index:5;bottom:calc(24px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);padding:11px 17px;background:#242725;color:white;border-radius:10px;font-size:14px;text-align:center;pointer-events:none;width:max-content;max-width:90vw}
+.copy-help{font-size:14px;line-height:1.5;color:#454c48;border-top:1px solid #eff0ed;padding-top:14px;margin-top:18px}
+.copy-help a{color:#396b83;font-weight:600;white-space:nowrap}
+.copy-help img{display:block;width:100%;margin-top:10px;border:1px solid #e9e9e6;border-radius:12px}
 @media(max-width:480px){
- .copy-week{margin:-3px -6px -3px 0;padding:10px}
- .copy-week span{display:none}
+ .copy-image{margin:-3px -6px -3px 0;padding:10px}
+ .copy-image span{display:none}
 }
 @media(max-width:360px){
- .week-panel .week-heading{gap:5px;margin-inline:-8px}
- .week-panel .week-legend{gap:7px}
- .week-panel .week-legend i{width:8px}
+ .forecast-panel .forecast-heading{gap:5px;margin-inline:-8px}
+ .forecast-panel .week-legend{gap:7px}
+ .forecast-panel .week-legend i{width:8px}
 }
 .week-legend span{gap:5px}
 .week-legend i{width:16px;height:3px;border-radius:3px}
@@ -49,17 +48,68 @@
  .week-chart{margin-inline:-10px}
  .week-legend{gap:10px}
  .week-legend i{width:12px}
- .week-heading{margin-bottom:8px}
+ .forecast-heading{margin-bottom:8px}
  .week-days{margin-top:6px}
 }
+.forecast-panel{--high:#c37241;--low:#53849b}
+#hours-range{font-size:12px;color:#646b67;margin-top:4px}
+.hour-row+.hour-row{border-top:1px solid #eff0ed;margin-top:12px;padding-top:10px}
+.hour-graph{display:block;width:100%;height:146px}
+.hour-fill{fill:#fbf5f0}
+.hour-point{stroke:#fff;stroke-width:1.5;fill:var(--high)}
+.hour-value{font-size:13px}
+.hour-times{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));text-align:center}
+.hour{min-width:0;font-size:12px;line-height:1.2}
+.hour time{font-weight:600;white-space:nowrap}
+.hour small{font-size:.8em;margin-left:1px}
+.hour .sky{font-size:20px;line-height:1.2;margin:6px 0}
+.hour .rain{font-size:11px;color:#646b67}
+.hour:first-child time.now{color:#a25226}
+@media(max-width:939px){
+ .hour-graph{height:106px}
+ .hour-value{font-size:14px}
+}
+@media(max-width:527px){
+ .hour-graph{height:86px}
+ .hour-value{font-size:clamp(12px,3.5vw,14px)}
+ .hour-row+.hour-row{padding-top:6px;margin-top:10px}
+ .hour .sky{margin:4px 0}
+ #hours{margin-inline:-10px}
+}
+@media(max-width:360px){
+ .hour,.hour .rain{font-size:10.5px}
+ .hour .sky{font-size:18px}
+ #hours-range{font-size:11px}
+}
+.week-date{display:block;margin-top:3px;color:#656a67;font-size:clamp(10px,3vw,13px);line-height:1.2;white-space:nowrap}
 .muted{color:#777;font-size:13px}.error{color:#a33}.foot{font-size:12px;color:#8a8a88;margin:20px 0}#message{min-height:20px;margin:0 0 14px;color:#666}@media(max-width:600px){.wrap{margin:4px auto}header{align-items:stretch}.search{width:100%}.search input{min-width:0}.panel{padding:20px}.stats{grid-template-columns:repeat(2,1fr);gap:20px}.temp{letter-spacing:-5px}}
 </style><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="apple-touch-icon" href="./icon.svg"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Weather"></head>
-<body><main class="wrap"><header><h1>Weather<span style="color:#aaa">.</span></h1><form class="search" id="search"><input id="city" aria-label="Search city" placeholder="Search a city" value="Toronto" required><button id="searchButton">Search</button></form></header><p id="message" role="status" aria-live="polite">Loading forecast…</p><div id="forecast" hidden><section class="panel"><div class="hero"><div><div class="location" id="location"></div><div class="temp" id="temperature"></div><div class="condition" id="condition"></div><p class="muted" id="updated"></p></div><div class="symbol" id="symbol" aria-hidden="true"></div></div><div class="stats"><div class="stat"><span>Feels like</span><strong id="feels"></strong></div><div class="stat"><span>Humidity</span><strong id="humidity"></strong></div><div class="stat"><span>Wind</span><strong id="wind"></strong></div><div class="stat"><span>Precipitation</span><strong id="precip"></strong></div></div></section><section class="panel"><h2>Next 24 hours</h2><div class="scroll"><div class="hours" id="hours"></div></div></section>
-<section class="panel week-panel" aria-labelledby="week-heading">
- <div class="week-heading">
+<body><main class="wrap"><header><h1>Weather<span style="color:#aaa">.</span></h1><form class="search" id="search"><input id="city" aria-label="Search city" placeholder="Search a city" value="Toronto" required><button id="searchButton">Search</button></form></header><p id="message" role="status" aria-live="polite">Loading forecast…</p><div id="forecast" hidden><section class="panel"><div class="hero"><div><div class="location" id="location"></div><div class="temp" id="temperature"></div><div class="condition" id="condition"></div><p class="muted" id="updated"></p></div><div class="symbol" id="symbol" aria-hidden="true"></div></div><div class="stats"><div class="stat"><span>Feels like</span><strong id="feels"></strong></div><div class="stat"><span>Humidity</span><strong id="humidity"></strong></div><div class="stat"><span>Wind</span><strong id="wind"></strong></div><div class="stat"><span>Precipitation</span><strong id="precip"></strong></div></div></section>
+<section class="panel forecast-panel" aria-labelledby="hours-heading">
+ <div class="forecast-heading">
+  <div>
+   <h2 id="hours-heading">Next 24 hours</h2>
+   <div id="hours-range"></div>
+  </div>
+  <button id="copyHours" type="button" class="copy-image" aria-label="Copy image of the 24-hour forecast" title="Copy image" disabled>
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+    <rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15.5 5V4a1.5 1.5 0 0 0-1.5-1.5H5A2.5 2.5 0 0 0 2.5 5v9A1.5 1.5 0 0 0 4 15.5h1"/>
+   </svg>
+   <span>Copy image</span>
+  </button>
+ </div>
+ <div id="hours"></div>
+ <div id="hoursStatus" class="copy-status" role="status" aria-live="polite"></div>
+ <div id="hoursHelp" class="copy-help" hidden>
+  Press and hold or right-click the image to copy it. <a id="saveHours" hidden download="hourly.png">Save PNG</a>
+  <img id="hoursPreview" alt="Hourly forecast for copying or saving">
+ </div>
+</section>
+<section class="panel forecast-panel" aria-labelledby="week-heading">
+ <div class="forecast-heading">
   <h2 id="week-heading">7-day forecast</h2>
   <div class="week-legend"><span><i class="high-key" aria-hidden="true"></i>High</span><span><i class="low-key" aria-hidden="true"></i>Low</span></div>
-  <button id="copyWeek" type="button" class="copy-week" aria-label="Copy image of the 7-day forecast" title="Copy image" disabled>
+  <button id="copyWeek" type="button" class="copy-image" aria-label="Copy image of the 7-day forecast" title="Copy image" disabled>
    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
     <rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15.5 5V4a1.5 1.5 0 0 0-1.5-1.5H5A2.5 2.5 0 0 0 2.5 5v9A1.5 1.5 0 0 0 4 15.5h1"/>
    </svg>
@@ -70,8 +120,8 @@
   <svg id="weekGraph" class="week-graph" role="img" aria-label="Daily highs and lows in °C"></svg>
   <div class="week-days" id="days"></div>
  </div>
- <div id="copyStatus" role="status" aria-live="polite"></div>
- <div id="copyHelp" hidden>
+ <div id="copyStatus" class="copy-status" role="status" aria-live="polite"></div>
+ <div id="copyHelp" class="copy-help" hidden>
   Press and hold or right-click the image to copy it. <a id="saveWeek" hidden download="forecast.png">Save PNG</a>
   <img id="weekPreview" alt="Seven-day forecast for copying or saving">
  </div>
@@ -86,12 +136,126 @@ const hourLabel=s=>{const h=Number(s.slice(11,13));return (h%12||12)+(h>=12?' PM
 const dayLabel=s=>new Date(s+'T12:00:00Z').toLocaleDateString('en-CA',{weekday:'short',timeZone:'UTC'});
 function element(tag,cls,content){const e=document.createElement(tag);if(cls)e.className=cls;if(content!==undefined)e.textContent=content;return e}
 
+const shortDate = new Intl.DateTimeFormat('en-US', {month:'short', day:'numeric', timeZone:'UTC'});
+const dateOf = d => new Date(d.date + 'T12:00:00Z');
+const dateLabel = d => shortDate.format(dateOf(d));
+const hourDate = d => dayLabel(d.date) + ', ' + dateLabel(d);
+const number = n => Number.isFinite(n) ? n : null;
+function svg(tag, attrs, label) {
+ const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+ for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+ if (label !== undefined) node.textContent = label;
+ return node;
+}
+
+function hourWeather(hour) {
+ if (hour.isDay === 0 && [0, 1, 2].includes(hour.code)) {
+  return [weather(hour.code)[0], hour.code === 2 ? '☁️' : '🌙'];
+ }
+ return weather(hour.code);
+}
+
+// One scale for the whole forecast, even when the line wraps to another row.
+function hourPlot(hours, temps, width, height) {
+ const min = Math.min(...temps), max = Math.max(...temps);
+ const mid = (max + min) / 2, span = Math.max(4, max - min);
+ const step = width / hours.length;
+ const columns = hours.map(({temp}, i) => ({
+  x: (i + 0.5) * step,
+  y: temp === null ? null : height * (0.58 - (temp - mid) * 0.54 / span),
+  label: temp === null ? '—' : round(temp) + '°'
+ }));
+ const fills = [], lines = [];
+ for (let i = 1; i < columns.length; i++) {
+  const a = columns[i - 1], b = columns[i];
+  if (a.y === null || b.y === null) continue;
+  const bend = step * 0.42;
+  const path = `M ${a.x} ${a.y} C ${a.x + bend} ${a.y} ${b.x - bend} ${b.y} ${b.x} ${b.y}`;
+  lines.push(path);
+  fills.push(path + ` V ${height * 0.94} H ${a.x} Z`);
+ }
+ return {columns, lines, fills};
+}
+
+function hourRow(hours, temps, start) {
+ const row = element('div', 'hour-row');
+ const graph = svg('svg', {class:'hour-graph', 'aria-hidden':'true'});
+ const plot = svg('svg', {viewBox:'0 0 100 100', preserveAspectRatio:'none', width:'100%', height:'100%'});
+ const {columns, lines, fills} = hourPlot(hours, temps, 100, 100);
+ graph.append(plot);
+ for (const d of fills) plot.append(svg('path', {class:'hour-fill', d}));
+ for (const d of lines) plot.append(svg('path', {class:'week-high', d}));
+ const times = element('div', 'hour-times');
+ times.style.setProperty('--count', hours.length);
+ columns.forEach(({x, y, label}, i) => {
+  const cx = x + '%';
+  if (y !== null) {
+   graph.append(svg('circle', {cx, cy:y+'%', r:3.8, class:'hour-point'}));
+  }
+  graph.append(svg('text', {x:cx, y:(y ?? 58)+'%', dy:-10, class:'week-value week-value-high hour-value'}, label));
+  const hour = hours[i], [condition, icon] = hourWeather(hour);
+  const now = start + i === 0;
+  const [clock, period] = hourLabel(hour.time).split(' ');
+  const cell = element('div', 'hour');
+  const time = element('time', now ? 'now' : '', now ? 'Now' : clock);
+  time.dateTime = hour.time;
+  if (!now) time.append(element('small', '', period));
+  const chance = precipLabel(hour.rain);
+  const reading = y === null ? 'temperature unavailable' : label + 'C';
+  cell.title = [hourDate(hour), hourLabel(hour.time), reading, condition, 'Precipitation ' + chance].join(' · ');
+  cell.setAttribute('role', 'img');
+  cell.setAttribute('aria-label', (now ? 'Now, ' : '') + cell.title);
+  cell.append(time, element('div','sky',icon), element('div','rain',chance));
+  times.append(cell);
+ });
+ row.append(graph, times);
+ return row;
+}
+
+const wideScreen = typeof matchMedia === 'function' && matchMedia('(min-width:940px)');
+const midScreen = typeof matchMedia === 'function' && matchMedia('(min-width:528px)');
+let hourlySource;
+function layoutHours() {
+ if (!hourlySource) return;
+ const {forecasts, temps} = hourlySource;
+ const perRow = wideScreen.matches ? 24 : midScreen.matches ? 12 : 8;
+ const rows = [];
+ for (let i = 0; i < forecasts.length; i += perRow) {
+  rows.push(hourRow(forecasts.slice(i, i + perRow), temps, i));
+ }
+ $('hours').replaceChildren(...rows);
+}
+for (const media of [wideScreen, midScreen]) {
+ if (media) media.addEventListener('change', layoutHours);
+}
+
+function drawHourlyForecast(hourly, currentTime) {
+ // Open-Meteo supplies the selected city's local wall time, without a UTC offset.
+ const times = hourly?.time || [];
+ const first = times.findIndex(t => t >= currentTime.slice(0, 13) + ':00');
+ const forecasts = first < 0 ? [] : times.slice(first, first + 24).map((time, n) => {
+  const i = first + n;
+  return {time, date:time.slice(0,10), temp:number(hourly.temperature_2m?.[i]),
+   rain:number(hourly.precipitation_probability?.[i]), code:hourly.weather_code?.[i], isDay:hourly.is_day?.[i]};
+ });
+ const temps = forecasts.map(d => d.temp).filter(Number.isFinite);
+ hourlySource = temps.length ? {kind:'hourly', forecasts, temps, location:$('location').textContent} : null;
+ setHoursCopySource(hourlySource);
+ $('hours-range').textContent = '';
+ if (!hourlySource) {
+  $('hours').replaceChildren(element('p', 'week-empty', 'Hourly temperatures unavailable'));
+  return;
+ }
+ const dates = [...new Set(forecasts.map(hourDate))];
+ $('hours-range').textContent = dates.join(' – ') + '  ·  °C';
+ layoutHours();
+}
+
 function drawWeekForecast(daily) {
  const graph = $('weekGraph'), days = $('days');
  graph.replaceChildren();
  days.replaceChildren();
 
- const number = n => Number.isFinite(n) ? n : null;
  const forecasts = (daily?.time || []).slice(0, 7).map((date, i) => ({
   date, day: i === 0 ? 'Today' : dayLabel(date),
   high: number(daily.temperature_2m_max?.[i]),
@@ -101,7 +265,7 @@ function drawWeekForecast(daily) {
  }));
  const count = forecasts.length;
  const temps = forecasts.flatMap(d => [d.high, d.low]).filter(n => n !== null);
- setCopySource(temps.length ? {forecasts, temps, location:$('location').textContent} : null);
+ setWeekCopySource(temps.length ? {forecasts, temps, location:$('location').textContent} : null);
  graph.style.display = temps.length ? '' : 'none';
  days.style.setProperty('--count', count || 1);
  if (!temps.length) {
@@ -121,18 +285,13 @@ function drawWeekForecast(daily) {
   const rain = element('div', 'rain', chance);
   rain.setAttribute('aria-label', 'Chance of precipitation ' + chance);
   if (d.rain !== null) rain.append(element('span', '', ' precip.'));
-  col.append(element('strong', '', d.day), sky, rain);
+  const date = element('time', 'week-date', dateLabel(d));
+  date.dateTime = d.date;
+  col.append(element('strong', '', d.day), date, sky, rain);
   col.title = summary(d) + ' · ' + description + ' · Precipitation ' + chance;
   days.append(col);
  }
  if (!temps.length) return;
-
- const svg = (tag, attrs, label) => {
-  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
-  for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
-  if (label !== undefined) node.textContent = label;
-  return node;
- };
 
  // Stretch only the paths. Dots stay round and labels keep their font size on phones.
  const plot = svg('svg', {viewBox:'0 0 100 100', preserveAspectRatio:'none', width:'100%', height:'100%'});
@@ -186,9 +345,11 @@ function weekPlot(forecasts, temps, width, height) {
 }
 
 // Draw at 2x resolution even when copying from a narrow screen.
-async function forecastPng({forecasts, temps, location}) {
+async function forecastPng(source) {
+ const {forecasts, location, kind} = source;
+ const hourly = kind === 'hourly';
  const canvas = document.createElement('canvas');
- const width = 840, height = 450;
+ const width = 840, height = hourly ? 104 + 226 * Math.ceil(forecasts.length / 12) : 450;
  canvas.width = width * 2;
  canvas.height = height * 2;
  const ctx = canvas.getContext('2d');
@@ -207,13 +368,22 @@ async function forecastPng({forecasts, temps, location}) {
   ctx.lineWidth = weight;
   ctx.stroke(new Path2D(path));
  };
- const dateOf = d => new Date(d.date + 'T12:00:00Z');
  const format = new Intl.DateTimeFormat('en-CA', {month:'short', day:'numeric', year:'numeric', timeZone:'UTC'});
  const first = dateOf(forecasts[0]), last = dateOf(forecasts[forecasts.length - 1]);
  const range = format.formatRange ? format.formatRange(first, last) : format.format(first) + ' – ' + format.format(last);
  text(location, 30, 42, '600 23px', ink, 570);
- text(forecasts.length + '-day forecast  ·  ' + range, 30, 68, '15px', muted);
+ text(forecasts.length + (hourly ? '-hour forecast' : '-day forecast') + '  ·  ' + range, 30, 68, '15px', muted);
  ctx.lineCap = 'round';
+ const painter = {ctx, line, text, colours, muted, ink};
+ if (hourly) drawHoursPng(source, painter);
+ else drawWeekPng(source, painter);
+ return new Promise((resolve, reject) => canvas.toBlob(blob => {
+  if (blob) resolve(blob);
+  else reject(new Error('PNG encoding failed'));
+ }, 'image/png'));
+}
+
+function drawWeekPng({forecasts, temps}, {ctx, line, text, colours, muted}) {
  line('M 637 48 H 654', colours.high, 3);
  text('High', 663, 53, '500 15px', muted);
  line('M 718 48 H 735', colours.low, 3);
@@ -221,7 +391,7 @@ async function forecastPng({forecasts, temps, location}) {
  text('°C', 792, 53, '600 15px');
 
  ctx.translate(28, 88);
- const {fills, lines, columns} = weekPlot(forecasts, temps, width - 56, 212);
+ const {fills, lines, columns} = weekPlot(forecasts, temps, 784, 212);
  ctx.fillStyle = '#f1f5f4';
  for (const d of fills) ctx.fill(new Path2D(d));
  ctx.setLineDash([3, 5]);
@@ -249,71 +419,105 @@ async function forecastPng({forecasts, temps, location}) {
   text(Number.isFinite(day.rain) ? precipLabel(day.rain) + ' precip.' : '—', x, 319, '14px', muted);
  });
  text('Weather data by Open-Meteo', 392, 345, '12px', muted);
- return new Promise((resolve, reject) => canvas.toBlob(blob => {
-  if (blob) resolve(blob);
-  else reject(new Error('PNG encoding failed'));
- }, 'image/png'));
 }
 
-let copySource, previewUrl, statusTimer;
-function clearCopyFeedback() {
- if (statusTimer) clearTimeout(statusTimer);
- $('copyStatus').textContent = '';
- $('copyHelp').hidden = $('saveWeek').hidden = true;
- if (previewUrl) {
-  $('weekPreview').removeAttribute('src');
-  $('saveWeek').removeAttribute('href');
-  URL.revokeObjectURL(previewUrl);
-  previewUrl = null;
- }
-}
-function setCopySource(source) {
- clearCopyFeedback();
- copySource = source;
- $('copyWeek').disabled = !source;
-}
-function copyNotice(message) {
- $('copyStatus').textContent = message;
- statusTimer = setTimeout(() => { $('copyStatus').textContent = ''; }, 2500);
-}
-
-$('copyWeek').addEventListener('click', async () => {
- const source = copySource;
- if (!source || $('copyWeek').disabled) return;
- clearCopyFeedback();
- $('copyWeek').disabled = true;
- try {
-  const png = forecastPng(source);
-  if (navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
-   try {
-    // Start the write inside the click gesture, before PNG encoding finishes.
-    await navigator.clipboard.write([new ClipboardItem({'image/png': png})]);
-    if (source === copySource) copyNotice('Image copied');
-    return;
-   } catch {
-    // A denied write can still provide the same PNG for manual copying.
+// The shared image always carries every hour, with enough room for its time and icon.
+function drawHoursPng({forecasts, temps}, {ctx, line, text, colours, muted, ink}) {
+ line('M 651 48 H 669', colours.high, 3);
+ text('Temperature °C', 679, 53, '500 16px', muted);
+ ctx.translate(28, 80);
+ ctx.textAlign = 'center';
+ for (let start = 0; start < forecasts.length; start += 12) {
+  const hours = forecasts.slice(start, start + 12);
+  const {columns, lines, fills} = hourPlot(hours, temps, 784, 120);
+  ctx.fillStyle = '#fbf5f0';
+  for (const path of fills) ctx.fill(new Path2D(path));
+  for (const path of lines) line(path, colours.high, 2.5);
+  columns.forEach(({x, y, label}, i) => {
+   const hour = hours[i];
+   if (y !== null) {
+    ctx.beginPath();
+    ctx.arc(x, y, 4.5, 0, 2 * Math.PI);
+    ctx.fillStyle = colours.high;
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#fff';
+    ctx.stroke();
    }
-  }
-  const blob = await png;
-  if (source !== copySource) return;
-  previewUrl = URL.createObjectURL(blob);
-  $('weekPreview').src = $('saveWeek').href = previewUrl;
-  $('saveWeek').download = 'forecast-' + source.forecasts[0].date + '.png';
-  $('copyHelp').hidden = $('saveWeek').hidden = false;
-  copyNotice('Copy unavailable. Use the image below.');
- } catch {
-  if (source === copySource) copyNotice('Could not create the image. Try again.');
- } finally {
-  if (source === copySource) $('copyWeek').disabled = false;
+   text(label, x, (y ?? 70) - 12, '600 17px', '#a25226');
+   text(hourLabel(hour.time), x, 137, '600 14px', ink);
+   ctx.font = '25px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+   ctx.fillText(hourWeather(hour)[1], x, 171);
+   text(precipLabel(hour.rain), x, 197, '14px', muted);
+  });
+  if (start + 12 < forecasts.length) line('M 0 216 H 784', '#e9ece9');
+  ctx.translate(0, 226);
  }
-});
+ text('Chance of precipitation (%)  ·  Weather data by Open-Meteo', 392, 4, '12px', muted);
+}
+
+function setupCopy(button, status, help, save, preview) {
+ let source, previewUrl, statusTimer;
+ function clearFeedback() {
+  if (statusTimer) clearTimeout(statusTimer);
+  status.textContent = '';
+  help.hidden = save.hidden = true;
+  if (previewUrl) {
+   preview.removeAttribute('src');
+   save.removeAttribute('href');
+   URL.revokeObjectURL(previewUrl);
+   previewUrl = null;
+  }
+ }
+ function notice(message) {
+  status.textContent = message;
+  statusTimer = setTimeout(() => { status.textContent = ''; }, 2500);
+ }
+ button.addEventListener('click', async () => {
+  const active = source;
+  if (!active || button.disabled) return;
+  clearFeedback();
+  button.disabled = true;
+  try {
+   const png = forecastPng(active);
+   if (navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
+    try {
+     // Preserve the click gesture while the PNG is being encoded.
+     await navigator.clipboard.write([new ClipboardItem({'image/png': png})]);
+     if (active === source) notice('Image copied');
+     return;
+    } catch {
+     // The browser may still allow the user to copy or save the image directly.
+    }
+   }
+   const blob = await png;
+   if (active !== source) return;
+   previewUrl = URL.createObjectURL(blob);
+   preview.src = save.href = previewUrl;
+   save.download = (active.kind === 'hourly' ? 'hourly-' : 'forecast-') + active.forecasts[0].date + '.png';
+   help.hidden = save.hidden = false;
+   notice('Copy unavailable. Use the image below.');
+  } catch {
+   if (active === source) notice('Could not create the image. Try again.');
+  } finally {
+   if (active === source) button.disabled = false;
+  }
+ });
+ return next => {
+  clearFeedback();
+  source = next;
+  button.disabled = !source;
+ };
+}
+const setWeekCopySource = setupCopy($('copyWeek'), $('copyStatus'), $('copyHelp'), $('saveWeek'), $('weekPreview'));
+const setHoursCopySource = setupCopy($('copyHours'), $('hoursStatus'), $('hoursHelp'), $('saveHours'), $('hoursPreview'));
 
 async function load(query){$('searchButton').disabled=true;$('message').className='';$('message').textContent='Loading forecast…';try{
 const geoRes=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(query)+'&count=1&language=en&format=json');if(!geoRes.ok)throw Error('Location search unavailable.');const geo=await geoRes.json();if(!geo.results?.length)throw Error('Location not found. Try a city and country.');const place=geo.results[0];
-const params=new URLSearchParams({latitude:place.latitude,longitude:place.longitude,timezone:'auto',forecast_days:'7',current:'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m',hourly:'temperature_2m,precipitation_probability,weather_code',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max'});
+const params=new URLSearchParams({latitude:place.latitude,longitude:place.longitude,timezone:'auto',forecast_days:'7',current:'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m',hourly:'temperature_2m,precipitation_probability,weather_code,is_day',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max'});
 const res=await fetch('https://api.open-meteo.com/v1/forecast?'+params);if(!res.ok)throw Error('Forecast service unavailable.');const data=await res.json();const c=data.current;const w=weather(c.weather_code);
 $('location').textContent=[place.name,place.admin1,place.country].filter(Boolean).join(', ');$('temperature').textContent=round(c.temperature_2m)+'°';$('condition').textContent=w[0];$('symbol').textContent=w[1];$('feels').textContent=round(c.apparent_temperature)+'°C';$('humidity').textContent=round(c.relative_humidity_2m)+'%';$('wind').textContent=round(c.wind_speed_10m)+' km/h';$('precip').textContent=c.precipitation+' mm';$('updated').textContent='Current conditions';
-const start=Math.max(0,data.hourly.time.findIndex(t=>t>=c.time.slice(0,13)+':00'));$('hours').replaceChildren();for(let i=start;i<Math.min(start+24,data.hourly.time.length);i++){const col=element('div','hour');col.append(element('div','muted',i===start?'Now':hourLabel(data.hourly.time[i])),element('div','icon',weather(data.hourly.weather_code[i])[1]),element('strong','',round(data.hourly.temperature_2m[i])+'°'),element('div','muted',data.hourly.precipitation_probability[i]+'% rain'));$('hours').append(col)}
+drawHourlyForecast(data.hourly, c.time);
 drawWeekForecast(data.daily);$('forecast').hidden=false;$('message').textContent='';
 }catch(err){$('message').className='error';$('message').textContent=err.message||'Unable to load weather.'}finally{$('searchButton').disabled=false}}
 $('search').addEventListener('submit',e=>{e.preventDefault();const q=$('city').value.trim();if(q)load(q)});load('Toronto');
