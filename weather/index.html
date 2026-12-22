@@ -1,9 +1,54 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f7f5"><title>Weather — Simple Forecast</title>
 <style>
-:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#202321;background:#f7f7f5}*{box-sizing:border-box}body{margin:0;padding:28px 18px}.wrap{max-width:900px;margin:32px auto}header{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:32px}h1{font-size:26px;letter-spacing:-1px;margin:0}h2{font-size:16px;letter-spacing:-.3px;margin:0 0 18px}.search{display:flex;gap:8px;flex-wrap:wrap}input{min-width:220px;flex:1;border:1px solid #dededb;border-radius:10px;background:white;padding:13px 15px;font:inherit;font-size:15px}button{background:#242725;color:white;border:0;border-radius:10px;padding:12px 19px;font:inherit;font-weight:600;cursor:pointer}button:hover{background:#444}button:focus-visible,input:focus-visible{outline:3px solid #a9c9bd}button:disabled{opacity:.5;cursor:wait}.panel{background:#fff;border:1px solid #e9e9e6;border-radius:18px;padding:26px;margin-bottom:18px}.hero{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}.location{font-size:15px;color:#666}.temp{font-size:clamp(70px,13vw,110px);letter-spacing:-8px;font-weight:500;line-height:1.15;margin:14px 0 2px}.condition{font-size:18px}.symbol{font-size:76px;line-height:1}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:30px;border-top:1px solid #eee;padding-top:22px}.stat span{display:block;font-size:12px;color:#777;margin-bottom:8px}.stat strong{font-size:17px;font-weight:600}.scroll{overflow-x:auto;padding-bottom:8px}.hours{display:flex;gap:8px;min-width:max-content}.hour{width:86px;text-align:center;background:#f7f7f5;border-radius:12px;padding:16px 10px}.hour .icon{font-size:28px;margin:12px 0}.hour strong{font-size:17px}.week-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}.week-heading h2{margin:0}.week-legend{display:flex;gap:16px;color:#747874;font-size:12px}.week-legend span{display:inline-flex;align-items:center;gap:6px}.week-legend i{display:block;width:18px;height:3px;border-radius:4px}.high-key{background:#bd7952}.low-key{background:#638d99}.week-scroll{overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:6px}.week-inner{min-width:630px}.week-graph{display:block;width:100%;height:auto}.week-guide{stroke:#e9ebe8;stroke-width:1;stroke-dasharray:3 6}.week-fill{fill:#b9d4cf;opacity:.22}.week-high{fill:none;stroke:#bd7952;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.week-low{fill:none;stroke:#638d99;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.week-dot-high{fill:#fff;stroke:#bd7952;stroke-width:2.5}.week-dot-low{fill:#fff;stroke:#638d99;stroke-width:2.5}.week-value{font-family:Inter,system-ui,sans-serif;text-anchor:middle;font-weight:650;font-size:15px}.week-value-high{fill:#a9633f}.week-value-low{fill:#537e89}.week-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid #eff0ed;padding-top:12px}.week-day{text-align:center}.week-day strong{font-size:13px}.week-day .sky{font-size:24px;margin:8px 0 5px;line-height:1.2}.week-day .rain{font-size:11px;color:#777}.week-note{font-size:12px;color:#878b87;margin:9px 0 0}.muted{color:#777;font-size:13px}.error{color:#a33}.foot{font-size:12px;color:#8a8a88;margin:20px 0}#message{min-height:20px;margin:0 0 14px;color:#666}@media(max-width:600px){.wrap{margin:4px auto}header{align-items:stretch}.search{width:100%}.search input{min-width:0}.panel{padding:20px}.stats{grid-template-columns:repeat(2,1fr);gap:20px}.temp{letter-spacing:-5px}}
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#202321;background:#f7f7f5}*{box-sizing:border-box}body{margin:0;padding:28px 18px}.wrap{max-width:900px;margin:32px auto}header{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:32px}h1{font-size:26px;letter-spacing:-1px;margin:0}h2{font-size:16px;letter-spacing:-.3px;margin:0 0 18px}.search{display:flex;gap:8px;flex-wrap:wrap}input{min-width:220px;flex:1;border:1px solid #dededb;border-radius:10px;background:white;padding:13px 15px;font:inherit;font-size:15px}button{background:#242725;color:white;border:0;border-radius:10px;padding:12px 19px;font:inherit;font-weight:600;cursor:pointer}button:hover{background:#444}button:focus-visible,input:focus-visible{outline:3px solid #a9c9bd}button:disabled{opacity:.5;cursor:wait}.panel{background:#fff;border:1px solid #e9e9e6;border-radius:18px;padding:26px;margin-bottom:18px}.hero{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}.location{font-size:15px;color:#666}.temp{font-size:clamp(70px,13vw,110px);letter-spacing:-8px;font-weight:500;line-height:1.15;margin:14px 0 2px}.condition{font-size:18px}.symbol{font-size:76px;line-height:1}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:30px;border-top:1px solid #eee;padding-top:22px}.stat span{display:block;font-size:12px;color:#777;margin-bottom:8px}.stat strong{font-size:17px;font-weight:600}.scroll{overflow-x:auto;padding-bottom:8px}.hours{display:flex;gap:8px;min-width:max-content}.hour{width:86px;text-align:center;background:#f7f7f5;border-radius:12px;padding:16px 10px}.hour .icon{font-size:28px;margin:12px 0}.hour strong{font-size:17px}
+.week-panel{--high:#c37241;--low:#53849b}
+.week-heading,.week-legend,.week-legend span{display:flex;align-items:center}
+.week-heading{justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.week-heading h2{margin:0}
+.week-legend{gap:14px;color:#585e5a;font-size:12px}
+.week-legend span{gap:5px}
+.week-legend i{width:16px;height:3px;border-radius:3px}
+.high-key{background:var(--high)}
+.low-key{background:var(--low)}
+.week-graph{display:block;width:100%;height:clamp(158px,25vw,212px)}
+.week-guide{stroke:#e8ebe9;stroke-dasharray:3 5}
+.week-fill{fill:#f1f5f4}
+.week-high,.week-low{fill:none;stroke-width:2.5;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.week-high{stroke:var(--high)}
+.week-low{stroke:var(--low)}
+.week-dot-high,.week-dot-low{stroke:#fff;stroke-width:1.5}
+.week-dot-high{fill:var(--high)}
+.week-dot-low{fill:var(--low)}
+.week-value{text-anchor:middle;font-weight:650;font-size:clamp(12px,3.5vw,16px);paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round}
+.week-value-high{fill:#a25226}
+.week-value-low{fill:#396b83}
+.week-days{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));border-top:1px solid #eff0ed;margin-top:12px;padding-top:14px;text-align:center}
+.week-day strong{display:block;font-size:clamp(11px,3.1vw,14px);font-weight:600}
+.week-day .sky{font-size:clamp(20px,5.8vw,26px);margin:8px 0 6px;line-height:1.2}
+.week-day .rain{font-size:clamp(11px,2.8vw,12px);color:#646b67}
+.week-empty{grid-column:1/-1;color:#646b67;font-size:14px;text-align:center;margin:16px 0}
+@media(max-width:640px){.week-day .rain span{display:none}}
+@media(max-width:480px){
+ .week-chart{margin-inline:-10px}
+ .week-legend{gap:10px}
+ .week-legend i{width:12px}
+ .week-heading{margin-bottom:8px}
+ .week-days{margin-top:6px}
+}
+.muted{color:#777;font-size:13px}.error{color:#a33}.foot{font-size:12px;color:#8a8a88;margin:20px 0}#message{min-height:20px;margin:0 0 14px;color:#666}@media(max-width:600px){.wrap{margin:4px auto}header{align-items:stretch}.search{width:100%}.search input{min-width:0}.panel{padding:20px}.stats{grid-template-columns:repeat(2,1fr);gap:20px}.temp{letter-spacing:-5px}}
 </style><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="apple-touch-icon" href="./icon.svg"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Weather"></head>
-<body><main class="wrap"><header><h1>Weather<span style="color:#aaa">.</span></h1><form class="search" id="search"><input id="city" aria-label="Search city" placeholder="Search a city" value="Toronto" required><button id="searchButton">Search</button></form></header><p id="message" role="status" aria-live="polite">Loading forecast…</p><div id="forecast" hidden><section class="panel"><div class="hero"><div><div class="location" id="location"></div><div class="temp" id="temperature"></div><div class="condition" id="condition"></div><p class="muted" id="updated"></p></div><div class="symbol" id="symbol" aria-hidden="true"></div></div><div class="stats"><div class="stat"><span>Feels like</span><strong id="feels"></strong></div><div class="stat"><span>Humidity</span><strong id="humidity"></strong></div><div class="stat"><span>Wind</span><strong id="wind"></strong></div><div class="stat"><span>Precipitation</span><strong id="precip"></strong></div></div></section><section class="panel"><h2>Next 24 hours</h2><div class="scroll"><div class="hours" id="hours"></div></div></section><section class="panel"><div class="week-heading"><h2>7-day forecast</h2><div class="week-legend" aria-label="Graph legend"><span><i class="high-key" aria-hidden="true"></i>High</span><span><i class="low-key" aria-hidden="true"></i>Low</span></div></div><div class="week-scroll" tabindex="0" aria-label="Scroll the seven-day temperature forecast"><div class="week-inner"><svg id="weekGraph" class="week-graph" viewBox="0 0 700 200" role="img" aria-label="High and low temperature trend in Celsius"></svg><div class="week-days" id="days"></div></div></div><p class="week-note">Temperatures in °C · Scroll sideways on smaller screens</p></section></div><p class="foot">Weather data: Open-Meteo · Temperatures in °C · Wind in km/h · Forecasts are estimates.</p></main>
+<body><main class="wrap"><header><h1>Weather<span style="color:#aaa">.</span></h1><form class="search" id="search"><input id="city" aria-label="Search city" placeholder="Search a city" value="Toronto" required><button id="searchButton">Search</button></form></header><p id="message" role="status" aria-live="polite">Loading forecast…</p><div id="forecast" hidden><section class="panel"><div class="hero"><div><div class="location" id="location"></div><div class="temp" id="temperature"></div><div class="condition" id="condition"></div><p class="muted" id="updated"></p></div><div class="symbol" id="symbol" aria-hidden="true"></div></div><div class="stats"><div class="stat"><span>Feels like</span><strong id="feels"></strong></div><div class="stat"><span>Humidity</span><strong id="humidity"></strong></div><div class="stat"><span>Wind</span><strong id="wind"></strong></div><div class="stat"><span>Precipitation</span><strong id="precip"></strong></div></div></section><section class="panel"><h2>Next 24 hours</h2><div class="scroll"><div class="hours" id="hours"></div></div></section>
+<section class="panel week-panel" aria-labelledby="week-heading">
+ <div class="week-heading">
+  <h2 id="week-heading">7-day forecast</h2>
+  <div class="week-legend"><span><i class="high-key" aria-hidden="true"></i>High</span><span><i class="low-key" aria-hidden="true"></i>Low</span></div>
+ </div>
+ <div class="week-chart">
+  <svg id="weekGraph" class="week-graph" role="img" aria-label="Daily highs and lows in °C"></svg>
+  <div class="week-days" id="days"></div>
+ </div>
+</section></div><p class="foot">Weather data: Open-Meteo · Temperatures in °C · Wind in km/h · Forecasts are estimates.</p></main>
 <script>
 const $=id=>document.getElementById(id);
 const descriptions={0:['Clear sky','☀️'],1:['Mostly clear','🌤️'],2:['Partly cloudy','⛅'],3:['Cloudy','☁️'],45:['Fog','🌫️'],48:['Fog','🌫️'],51:['Light drizzle','🌦️'],53:['Drizzle','🌦️'],55:['Heavy drizzle','🌧️'],56:['Freezing drizzle','🌧️'],57:['Freezing drizzle','🌧️'],61:['Light rain','🌦️'],63:['Rain','🌧️'],65:['Heavy rain','🌧️'],66:['Freezing rain','🌧️'],67:['Freezing rain','🌧️'],71:['Light snow','🌨️'],73:['Snow','❄️'],75:['Heavy snow','❄️'],77:['Snow grains','🌨️'],80:['Rain showers','🌦️'],81:['Rain showers','🌧️'],82:['Heavy showers','🌧️'],85:['Snow showers','🌨️'],86:['Snow showers','❄️'],95:['Thunderstorm','⛈️'],96:['Thunderstorm','⛈️'],99:['Thunderstorm','⛈️']};
@@ -13,37 +58,90 @@ const hourLabel=s=>{const h=Number(s.slice(11,13));return (h%12||12)+(h>=12?' PM
 const dayLabel=s=>new Date(s+'T12:00:00Z').toLocaleDateString('en-CA',{weekday:'short',timeZone:'UTC'});
 function element(tag,cls,content){const e=document.createElement(tag);if(cls)e.className=cls;if(content!==undefined)e.textContent=content;return e}
 
-function drawWeekForecast(daily){
- const graph=$('weekGraph'),days=$('days');graph.replaceChildren();days.replaceChildren();
- const count=Math.min(7,daily.time?.length||0);
- const number=n=>n==null||!Number.isFinite(Number(n))?null:Number(n);
- const forecasts=Array.from({length:count},(_,i)=>({date:daily.time[i],high:number(daily.temperature_2m_max?.[i]),low:number(daily.temperature_2m_min?.[i]),code:daily.weather_code?.[i],rain:number(daily.precipitation_probability_max?.[i])}));
- const all=forecasts.flatMap(d=>[d.high,d.low]).filter(n=>n!==null);
- const bottom=all.length?Math.min(...all)-3:-3,top=all.length?Math.max(...all)+3:3;
- const x=i=>50+100*i,y=n=>36+(top-n)/(top-bottom)*126;
- const ns='http://www.w3.org/2000/svg';
- const svg=(tag,attrs={},label)=>{const el=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([key,value])=>el.setAttribute(key,value));if(label!==undefined)el.textContent=label;return el;};
- for(let i=0;i<count;i++)graph.append(svg('line',{x1:x(i),x2:x(i),y1:18,y2:190,class:'week-guide'}));
- let runs=[],run=[];
- forecasts.forEach((d,i)=>{if(d.high!==null&&d.low!==null)run.push({...d,i});else if(run.length){runs.push(run);run=[];}});
- if(run.length)runs.push(run);
- const points=(r,key)=>r.map(p=>x(p.i)+','+y(p[key])).join(' ');
- runs.forEach(r=>{if(r.length>1)graph.append(svg('polygon',{points:points(r,'high')+' '+points([...r].reverse(),'low'),class:'week-fill'}));});
- for(const key of ['high','low'])runs.forEach(r=>{if(r.length>1)graph.append(svg('polyline',{points:points(r,key),class:'week-'+key}));});
- forecasts.forEach((d,i)=>{
-  for(const key of ['high','low']){
-   if(d[key]===null)continue;
-   const isHigh=key==='high',value=y(d[key]);
-   graph.append(svg('circle',{cx:x(i),cy:value,r:4.5,class:'week-dot-'+key}));
-   graph.append(svg('text',{x:x(i),y:value+(isHigh?-13:23),class:'week-value week-value-'+key},round(d[key])+'°'));
-  }
-  const col=element('div','week-day'),condition=weather(d.code);
-  const rain=d.rain===null?'—':round(d.rain)+'% rain';
-  col.append(element('strong','',i===0?'Today':dayLabel(d.date)),element('div','sky',condition[1]),element('div','rain',rain));
-  col.title=condition[0]+' · High '+(d.high===null?'unavailable':round(d.high)+'°')+' · Low '+(d.low===null?'unavailable':round(d.low)+'°');
+function drawWeekForecast(daily) {
+ const graph = $('weekGraph'), days = $('days');
+ graph.replaceChildren();
+ days.replaceChildren();
+
+ const number = n => Number.isFinite(n) ? n : null;
+ const forecasts = (daily?.time || []).slice(0, 7).map((date, i) => ({
+  day: i === 0 ? 'Today' : dayLabel(date),
+  high: number(daily.temperature_2m_max?.[i]),
+  low: number(daily.temperature_2m_min?.[i]),
+  code: daily.weather_code?.[i],
+  rain: number(daily.precipitation_probability_max?.[i])
+ }));
+ const count = forecasts.length;
+ const temps = forecasts.flatMap(d => [d.high, d.low]).filter(n => n !== null);
+ graph.style.display = temps.length ? '' : 'none';
+ days.style.setProperty('--count', count || 1);
+ if (!temps.length) {
+  days.append(element('p', 'week-empty', count ? 'Temperatures unavailable' : 'Weekly forecast unavailable'));
+ }
+
+ const tempLabel = n => n === null ? 'unavailable' : round(n) + '°';
+ const summary = d => d.day + ' high ' + tempLabel(d.high) + ', low ' + tempLabel(d.low);
+ graph.setAttribute('aria-label', 'Daily temperatures in Celsius. ' + forecasts.map(summary).join('. '));
+ for (const d of forecasts) {
+  const col = element('div', 'week-day');
+  const [description, icon] = weather(d.code);
+  const sky = element('div', 'sky', icon);
+  sky.setAttribute('role', 'img');
+  sky.setAttribute('aria-label', description);
+  const chance = d.rain === null ? '—' : round(d.rain) + '%';
+  const rain = element('div', 'rain', chance);
+  rain.setAttribute('aria-label', 'Chance of precipitation ' + chance);
+  if (d.rain !== null) rain.append(element('span', '', ' precip.'));
+  col.append(element('strong', '', d.day), sky, rain);
+  col.title = summary(d) + ' · ' + description + ' · Precipitation ' + chance;
   days.append(col);
+ }
+ if (!temps.length) return;
+
+ // Use a shared scale, keeping small changes in a nearly flat week in proportion.
+ const min = Math.min(...temps), max = Math.max(...temps);
+ const mid = (max + min) / 2, span = Math.max(8, max - min);
+ const x = i => 100 * (i + 0.5) / count;
+ const y = t => 50 - (t - mid) * 60 / span;
+ const svg = (tag, attrs, label) => {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+  if (label !== undefined) node.textContent = label;
+  return node;
+ };
+
+ // Stretch only the paths. Dots stay round and labels keep their font size on phones.
+ const plot = svg('svg', {viewBox:'0 0 100 100', preserveAspectRatio:'none', width:'100%', height:'100%'});
+ graph.append(plot);
+ const fills = svg('g', {class:'week-fill'});
+ plot.append(fills);
+ const step = 100 / count;
+ for (let i = 1; i < count; i++) {
+  const a = forecasts[i - 1], b = forecasts[i];
+  const left = x(i - 1), right = x(i);
+  const c1 = left + step * 0.42, c2 = right - step * 0.42;
+  // Horizontal tangents join adjacent days without overshooting either reading.
+  const curve = (from, to) => `C ${c1} ${y(from)} ${c2} ${y(to)} ${right} ${y(to)}`;
+  if ([a.high, b.high, a.low, b.low].every(n => n !== null)) {
+   fills.append(svg('path', {d:`M ${left} ${y(a.high)} ${curve(a.high, b.high)}
+    L ${right} ${y(b.low)} C ${c2} ${y(b.low)} ${c1} ${y(a.low)} ${left} ${y(a.low)} Z`}));
+  }
+  for (const key of ['high', 'low']) {
+   if (a[key] === null || b[key] === null) continue;
+   plot.append(svg('path', {class:'week-' + key, d:`M ${left} ${y(a[key])} ${curve(a[key], b[key])}`}));
+  }
+ }
+ forecasts.forEach((d, i) => {
+  const cx = x(i) + '%';
+  graph.append(svg('line', {x1:cx, x2:cx, y1:'6%', y2:'94%', class:'week-guide'}));
+  for (const key of ['high', 'low']) {
+   if (d[key] === null) continue;
+   const cy = y(d[key]) + '%';
+   graph.append(svg('circle', {cx, cy, r:4.5, class:'week-dot-' + key}));
+   graph.append(svg('text', {x:cx, y:cy, dy:key === 'high' ? -12 : 23,
+    class:'week-value week-value-' + key}, tempLabel(d[key])));
+  }
  });
- graph.setAttribute('aria-label','Seven-day temperatures: '+forecasts.map((d,i)=>(i===0?'Today':dayLabel(d.date))+' high '+(d.high===null?'unavailable':round(d.high)+'°')+', low '+(d.low===null?'unavailable':round(d.low)+'°')).join('; '));
 }
 
 async function load(query){$('searchButton').disabled=true;$('message').className='';$('message').textContent='Loading forecast…';try{
