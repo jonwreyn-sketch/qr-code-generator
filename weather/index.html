@@ -350,7 +350,8 @@ function temperatureScale(temps, height) {
 // Each dot has one tangent shared by the curves entering and leaving it.
 // Use the harmonic mean of adjacent changes when the trend continues.
 // At gaps or row ends, follow the one available segment.
-const handleFraction = 0.2;
+// Placing the handles at thirds gives each turn room to round off.
+const handleFraction = 1 / 3;
 function temperatureSeries(values, step) {
  return values.map((y, i) => {
   const left = values[i-1], right = values[i+1];
@@ -360,7 +361,12 @@ function temperatureSeries(values, step) {
    else if (right == null) delta = y - left;
    else {
     const before = y - left, after = right - y;
-    if (before * after > 0) delta = 2 * before * after / (before + after);
+    if (before * after > 0) {
+     const slope = 2 * before * after / (before + after);
+     // Each handle can cover at most half of either neighbouring rise or fall.
+     const limit = 1.5 * Math.min(Math.abs(before), Math.abs(after));
+     delta = Math.sign(slope) * Math.min(Math.abs(slope), limit);
+    }
    }
   }
   return {x:(i + 0.5) * step, y, dy:delta * handleFraction};
