@@ -371,13 +371,24 @@ function drawHourlyForecast(hourly, currentTime) {
 }
 
 // Look up wall-clock timestamps in the selected city. A missing hour must not shift later readings.
-const dayParts = ['00', '06', '12', '18'];
+const dayParts = [
+ {label:'Morn', name:'Morning', hour:'06'},
+ {label:'Aft', name:'Afternoon', hour:'12'},
+ {label:'Eve', name:'Evening', hour:'18'},
+ {label:'Nit', name:'Night', hour:'00'}
+];
+const historyLabel = 'Historical average';
 
 function getDayParts(date, hourly, index) {
- return dayParts.map(hour => {
-  const time = date + 'T' + hour + ':00';
+ // Night is the midnight following evening. Advance the calendar date
+ // independently of the device time zone and daylight saving changes.
+ const next = dateOf({date});
+ next.setUTCDate(next.getUTCDate() + 1);
+ const tomorrow = next.toISOString().slice(0,10);
+ return dayParts.map(({label, name, hour}) => {
+  const time = (hour === '00' ? tomorrow : date) + 'T' + hour + ':00';
   const i = index.get(time);
-  return {time, temp:number(hourly?.temperature_2m?.[i]), rain:number(hourly?.precipitation_probability?.[i]),
+  return {label, name, time, temp:number(hourly?.temperature_2m?.[i]), rain:number(hourly?.precipitation_probability?.[i]),
    code:number(hourly?.weather_code?.[i]), isDay:number(hourly?.is_day?.[i])};
  });
 }
@@ -390,9 +401,9 @@ function partsForDay(day) {
   const part = element('div', 'part');
   const [description, icon] = partIcon(p);
   const time = hourLabel(p.time), temp = degrees(p.temp), chance = precipLabel(p.rain);
-  const title = element('time','part-name',time);
+  const title = element('time','part-name',p.label);
   title.dateTime = p.time;
-  part.title = [hourDate(day), time, p.temp === null ? 'Temperature unavailable' : temp + 'C',
+  part.title = [p.name, time, hourDate({date:p.time.slice(0,10)}), p.temp === null ? 'Temperature unavailable' : temp + 'C',
    description, p.rain === null ? 'Precipitation unavailable' : chance + ' chance of precipitation'].join(' · ');
   part.setAttribute('role','img');
   part.setAttribute('aria-label',part.title);
@@ -558,13 +569,13 @@ function layoutWeek() {
  const perRow = fullWeek.matches ? 7 : halfWeek.matches ? 4 : 1;
  const count = forecasts.filter(d => d.normal).length;
  const legend = $('historyKey');
- legend.textContent = count ? 'Avg low–high · ' + years : status === 'loading' ? 'Loading averages…' : 'Averages unavailable';
+ legend.textContent = count ? historyLabel : status === 'loading' ? 'Loading averages…' : 'Averages unavailable';
  legend.className = count ? 'history-key ready' : 'history-key';
  legend.title = count ? 'Mean daily lows and highs for each calendar date, ' + years + ', from Open-Meteo ERA5-Land.' : '';
  area.replaceChildren();
  if (perRow === 1) {
   const labels = element('div','period-headings');
-  for (const h of dayParts) labels.append(element('span','',clockLabel(Number(h))));
+  for (const {label} of dayParts) labels.append(element('span','',label));
   area.append(labels);
  }
  for (let i = 0; i < forecasts.length; i += perRow) {
@@ -776,7 +787,7 @@ function drawWeekPng({forecasts, temps}, {ctx, line, text, colours, muted, width
  text('Weather data by Open-Meteo', plotWidth / 2, 345, '12px', muted);
 }
 
-function drawTrendPng({forecasts, years}, {ctx, line, text, colours, muted, width}) {
+function drawTrendPng({forecasts}, {ctx, line, text, colours, muted, width}) {
  const hasAverage = forecasts.some(d => d.normal);
  const plotWidth = width - 56, step = plotWidth / forecasts.length;
  const {points, lines, bands} = trendPlot(forecasts, plotWidth, 205);
@@ -788,7 +799,7 @@ function drawTrendPng({forecasts, years}, {ctx, line, text, colours, muted, widt
   ctx.strokeStyle = edgeColour;
   ctx.lineWidth = 1;
   ctx.strokeRect(952, 37, 24, 14);
-  text('Avg low–high · ' + years, 986, 49, '500 15px', muted);
+  text(historyLabel, 986, 49, '500 15px', muted);
  } else {
   text('Historical range unavailable', 952, 49, '14px', muted);
  }
@@ -824,7 +835,7 @@ function drawTrendPng({forecasts, years}, {ctx, line, text, colours, muted, widt
   ctx.strokeStyle = '#fff';
   ctx.strokeText(label, x, ty);
   text(label, x, ty, '600 16px', '#a25226');
-  text(hourLabel(p.time), x, 215, '500 12px', muted, plotWidth / parts.length - 3);
+  text(p.label, x, 215, '500 12px', muted, plotWidth / parts.length - 3);
   ctx.font = '22px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
   ctx.fillText(partIcon(p)[1], x, 244);
   text(precipLabel(p.rain), x, 268, '12px', muted);
@@ -926,7 +937,8 @@ const setHoursCopySource = setupCopy($('copyHours'), $('hoursStatus'), $('hoursH
 
 async function load(query){$('searchButton').disabled=true;$('message').className='';$('message').textContent='Loading forecast…';try{
 const geoRes=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(query)+'&count=1&language=en&format=json');if(!geoRes.ok)throw Error('Location search unavailable.');const geo=await geoRes.json();if(!geo.results?.length)throw Error('Location not found. Try a city and country.');const place=geo.results[0];
-const params=new URLSearchParams({latitude:place.latitude,longitude:place.longitude,timezone:'auto',forecast_days:'7',current:'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m',hourly:'temperature_2m,precipitation_probability,weather_code,is_day',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max'});
+// The last night of the seven-day chart needs the first hour of day eight.
+const params=new URLSearchParams({latitude:place.latitude,longitude:place.longitude,timezone:'auto',forecast_days:'8',current:'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m',hourly:'temperature_2m,precipitation_probability,weather_code,is_day',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max'});
 const res=await fetch('https://api.open-meteo.com/v1/forecast?'+params);if(!res.ok)throw Error('Forecast service unavailable.');const data=await res.json();const c=data.current;const w=weather(c.weather_code);
 $('location').textContent=[place.name,place.admin1,place.country].filter(Boolean).join(', ');$('temperature').textContent=round(c.temperature_2m)+'°';$('condition').textContent=w[0];$('symbol').textContent=w[1];$('feels').textContent=round(c.apparent_temperature)+'°C';$('humidity').textContent=round(c.relative_humidity_2m)+'%';$('wind').textContent=round(c.wind_speed_10m)+' km/h';$('precip').textContent=c.precipitation+' mm';$('updated').textContent='Current conditions';
 drawHourlyForecast(data.hourly, c.time);
