@@ -104,6 +104,7 @@
 .part-icon{font-size:clamp(19px,1.25vw,26px)}
 .week-days{padding-top:12px}
 .week-day{min-width:0}
+#extraDays:not(:empty){margin-top:16px;border-top:1px solid #e3e7e5}
 @media(max-width:1151px){
  .part-icon{font-size:19px}
  .trend-graph{height:138px}
@@ -194,6 +195,57 @@
  .hour .sky{margin:4px 0}
  .foot{margin-top:9px}
 }
+#dateFilter{margin:0 0 0 6px;white-space:nowrap;background:white;box-shadow:inset 0 0 0 1px #e0e4e1;font-weight:500}
+#dateFilter:hover{background:#f5f6f4}
+#dateFilter .chevron{width:13px;height:13px}
+#dateFilterLabel{display:inline}
+#datePicker{width:min(386px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);padding:22px;border:1px solid #e3e7e5;border-radius:18px;color:#202321;box-shadow:0 12px 52px #162a2126}
+#datePicker::backdrop{background:rgba(27,36,30,.26)}
+#dateTitle{margin:0;font-size:19px}
+#dateHint{font-size:13px;line-height:1.45;color:#646b67;margin:5px 0 15px}
+#datePicker button{font-size:13px;padding:0;min-height:38px}
+#datePicker button:focus-visible{outline:2px solid #b66434;outline-offset:1px;z-index:1}
+#datePresets,.date-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#datePresets button,#dateCancel{background:#f4f6f4;color:#373d39}
+#datePresets button:hover,#dateCancel:hover{background:#e9ede9}
+#datePresets button:disabled{opacity:.4;cursor:default}
+#datePresets button[aria-pressed=true]{color:#91491f;background:#fcf0e7;box-shadow:inset 0 0 0 1px #ebc8ae}
+.calendar-month{margin-top:18px}
+.calendar-month h3{margin:0 0 8px;font-size:14px;letter-spacing:-.15px}
+.date-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:4px;text-align:center}
+.date-grid>span{font-size:11px;font-weight:500;color:#69716d;padding:1px 0 4px}
+.date-grid button{font-variant-numeric:tabular-nums;color:#292d2b;background:transparent;font-weight:500;border-radius:9px;position:relative}
+.date-grid button[aria-pressed=true]{color:#88441b;background:#fbefe6;border-radius:0}
+.date-grid button:hover{background:#f3e2d5}
+.date-grid button[data-endpoint]{color:white;background:#a25226;border-radius:9px;font-weight:600}
+.date-grid button[aria-current=date]:after{content:"";position:absolute;bottom:3px;left:calc(50% - 2px);background:currentColor;width:4px;height:4px;border-radius:50%}
+#dateSummary{font-size:13px;line-height:1.5;color:#4c5752;margin:16px 0;padding-top:13px;border-top:1px solid #eceeeb;font-variant-numeric:tabular-nums}
+.date-actions{grid-template-columns:1fr 1fr;gap:10px}
+#datePicker .date-actions button{min-height:42px}
+@media(max-width:740px){
+ .week-panel .forecast-heading{justify-content:flex-start}
+ #copyWeek{margin-left:auto}
+ #dateFilter{padding:8px;margin-left:0}
+ #trendLegend,#weekLegend{order:5;flex-basis:100%;justify-content:space-between;margin:7px 0 6px}
+}
+@media(max-width:420px){
+ #datePicker{padding:16px}
+ #dateFilter .chevron{display:none}
+ #dateFilter{gap:4px;font-size:11.5px;padding:8px 7px}
+ .week-panel .forecast-heading{gap:6px}
+ #datePresets button{font-size:12px}
+}
+@media(max-width:355px){
+ #dateFilterLabel{display:none}
+ #dateFilter{padding:9px}
+ #datePicker{padding-inline:12px}
+}
+@media(min-width:700px){
+ .trend-row[data-compact] .trend-graph .trend-value{font-size:12.5px}
+ .trend-row[data-compact] .part-name,.trend-row[data-compact] .part-rain{font-size:10.5px}
+ .trend-row[data-compact] .part-icon{font-size:18px}
+ .trend-row[data-compact] .trend-date{font-size:12px}
+}
 </style><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="apple-touch-icon" href="./icon.svg"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Weather"></head>
 <body><main class="wrap"><header><h1>Weather<span style="color:#aaa">.</span></h1><form class="search" id="search"><input id="city" aria-label="Search city" placeholder="Search a city" value="Toronto" required><button id="searchButton">Search</button></form></header><p id="message" role="status" aria-live="polite">Loading forecast…</p><div id="forecast" hidden><section class="panel current-panel" aria-label="Current conditions"><div class="hero"><div><div class="location" id="location"></div><div class="temp" id="temperature"></div><div class="condition" id="condition"></div><p class="muted" id="updated"></p></div><div class="symbol" id="symbol" aria-hidden="true"></div></div><div class="stats"><div class="stat"><span>Feels like</span><strong id="feels"></strong></div><div class="stat"><span>Humidity</span><strong id="humidity"></strong></div><div class="stat"><span>Wind</span><strong id="wind"></strong></div><div class="stat"><span>Precipitation</span><strong id="precip"></strong></div></div></section>
 <section class="panel forecast-panel" aria-labelledby="hours-heading">
@@ -219,6 +271,13 @@
 <section class="panel forecast-panel week-panel" aria-labelledby="week-heading">
  <div class="forecast-heading">
   <h2 id="week-heading">7-day forecast</h2>
+  <button type="button" id="dateFilter" class="copy-image" aria-haspopup="dialog" aria-controls="datePicker" title="Choose forecast dates" disabled>
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+    <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>
+   </svg>
+   <span id="dateFilterLabel">Dates</span>
+   <svg class="chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+  </button>
   <div id="trendLegend" hidden><span class="forecast-key">Forecast °C</span><span id="historyKey" aria-live="polite"></span></div>
   <div id="weekLegend" class="week-legend"><span><i class="high-key" aria-hidden="true"></i>High</span><span><i class="low-key" aria-hidden="true"></i>Low</span></div>
   <button id="copyWeek" type="button" class="copy-image" aria-label="Copy image of the 7-day forecast" title="Copy image" disabled>
@@ -228,15 +287,27 @@
    <span>Copy image</span>
   </button>
  </div>
+ <dialog id="datePicker" aria-labelledby="dateTitle" aria-describedby="dateHint">
+  <h2 id="dateTitle">Forecast dates</h2>
+  <p id="dateHint">Choose a start and end date, or a range from today.</p>
+  <div id="datePresets" role="group" aria-label="Days from today"></div>
+  <div id="calendarMonths"></div>
+  <div id="dateSummary" aria-live="polite"></div>
+  <div class="date-actions">
+   <button id="dateCancel" type="button">Cancel</button>
+   <button id="dateApply" type="button">Apply</button>
+  </div>
+ </dialog>
  <div id="weekTrend" hidden></div>
  <div id="weekChart" class="week-chart">
   <svg id="weekGraph" class="week-graph" role="img" aria-label="Daily highs and lows in °C"></svg>
   <div class="week-days" id="days"></div>
+  <div id="extraDays"></div>
  </div>
  <div id="copyStatus" class="copy-status" role="status" aria-live="polite"></div>
  <div id="copyHelp" class="copy-help" hidden>
   Press and hold or right-click the image to copy it. <a id="saveWeek" hidden download="forecast.png">Save PNG</a>
-  <img id="weekPreview" alt="Seven-day forecast for copying or saving">
+  <img id="weekPreview" alt="Selected forecast for copying or saving">
  </div>
 </section></div><p class="foot">Weather data from <a href="https://open-meteo.com/">Open-Meteo</a> · Historical averages calculated from ERA5-Land · Temperatures in °C · Wind in km/h · Forecasts are estimates.</p></main>
 <script>
@@ -457,7 +528,7 @@ async function loadWeekWithHistory(daily, hourly, place) {
  };
  try {
   const cache = JSON.parse(localStorage.getItem(cacheKey));
-  if (cache && daily.time.slice(0,7).every(date => validAverage(cache[date.slice(5)]))) {
+  if (cache && daily.time.slice(0,maxForecastDays).every(date => validAverage(cache[date.slice(5)]))) {
    render(cache, 'ready');
    return;
   }
@@ -559,6 +630,143 @@ function trendHeader(d) {
  return hd;
 }
 
+const maxForecastDays = 14;
+let forecastWindow = {start:0, end:6};
+let availableForecast;
+function selectedDates() {
+ const {forecasts} = availableForecast;
+ const {start, end} = forecastWindow;
+ return forecasts.slice(start < forecasts.length ? start : 0, end + 1);
+}
+
+function applyForecastRange(start, end) {
+ if (!availableForecast || !Number.isInteger(start) || !Number.isInteger(end) ||
+     start < 0 || start > end || end >= availableForecast.forecasts.length) return;
+ forecastWindow = {start, end};
+ renderForecastRange();
+}
+
+function rangeLabel(days) {
+ if (!days.length) return 'Dates';
+ const first = dateLabel(days[0]), last = dateLabel(days[days.length-1]);
+ return days.length === 1 ? first : first + ' – ' + last;
+}
+
+function updateRangeHeading(days) {
+ const title = days.length ? days.length + '-day forecast' : 'Daily forecast';
+ $('week-heading').textContent = title;
+ $('copyWeek').setAttribute('aria-label', 'Copy image of the ' + title);
+ $('dateFilter').disabled = !days.length;
+ $('dateFilterLabel').textContent = rangeLabel(days);
+ $('dateFilter').setAttribute('aria-label', 'Choose forecast dates, ' + rangeLabel(days));
+}
+
+const datePicker = $('datePicker');
+const monthYear = new Intl.DateTimeFormat('en-CA',{month:'long',year:'numeric',timeZone:'UTC'});
+function openCalendar() {
+ const {forecasts} = availableForecast;
+ const selected = selectedDates();
+ let start = forecasts.indexOf(selected[0]), end = start + selected.length - 1;
+ let choosingEnd = false;
+ const dates = [], presets = [];
+ function highlight() {
+  dates.forEach((button,i) => {
+   button.setAttribute('aria-pressed', String(i >= start && i <= end));
+   if (i === start || i === end) button.setAttribute('data-endpoint','');
+   else button.removeAttribute('data-endpoint');
+  });
+  for (const {button, count} of presets) {
+   button.setAttribute('aria-pressed', String(start === 0 && end + 1 === count));
+  }
+  const selection = forecasts.slice(start, end + 1);
+  $('dateSummary').textContent = rangeLabel(selection) + ' · ' +
+    (choosingEnd ? 'Choose an end date or apply one day' :
+      selection.length === 1 ? '1 day' : selection.length + ' days');
+ }
+ function chooseDate(index) {
+  if (choosingEnd) {
+   end = Math.max(start, index);
+   start = Math.min(start, index);
+  } else {
+   start = end = index;
+  }
+  choosingEnd = !choosingEnd;
+  highlight();
+ }
+ $('datePresets').replaceChildren();
+ for (const count of [4,5,7,14]) {
+  const button = element('button','',count+' days');
+  button.type = 'button';
+  button.disabled = count > forecasts.length;
+  button.addEventListener('click', () => {
+   start = 0;
+   end = count - 1;
+   choosingEnd = false;
+   highlight();
+  });
+  presets.push({button, count});
+  $('datePresets').append(button);
+ }
+ const calendar = $('calendarMonths');
+ calendar.replaceChildren();
+ let month, grid;
+ forecasts.forEach((day, i) => {
+  const localDate = dateOf(day), key = day.date.slice(0,7);
+  if (month !== key) {
+   month = key;
+   const section = element('div','calendar-month');
+   grid = element('div','date-grid');
+   for (const weekday of ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']) {
+    const label = element('span','',weekday);
+    label.setAttribute('aria-hidden','true');
+    grid.append(label);
+   }
+   section.append(element('h3','',monthYear.format(localDate)), grid);
+   calendar.append(section);
+  }
+  const button = element('button','',String(localDate.getUTCDate()));
+  button.type = 'button';
+  button.style.gridColumn = String(localDate.getUTCDay()+1);
+  button.setAttribute('aria-label',hourDate(day)+', '+localDate.getUTCFullYear());
+  if (!i) button.setAttribute('aria-current','date');
+  button.addEventListener('click', () => chooseDate(i));
+  button.addEventListener('keydown', event => {
+   const step = {ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[event.key];
+   if (!step) return;
+   event.preventDefault();
+   dates[i + step]?.focus();
+  });
+  dates.push(button);
+  grid.append(button);
+ });
+ $('dateApply').onclick = () => {
+  applyForecastRange(start,end);
+  datePicker.close();
+ };
+ highlight();
+ datePicker.showModal();
+ dates[start].focus();
+}
+
+$('dateFilter').addEventListener('click',openCalendar);
+$('dateCancel').addEventListener('click',() => datePicker.close());
+datePicker.addEventListener('click',event => {
+ if (event.target !== datePicker) return;
+ const r = datePicker.getBoundingClientRect();
+ if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) datePicker.close();
+});
+
+// Distribute spare dates across rows instead of leaving a single day on the last row.
+function forecastRows(forecasts, capacity) {
+ const result = [];
+ for (let offset = 0, left = Math.ceil(forecasts.length / capacity); left > 0; left--) {
+  const size = Math.ceil((forecasts.length - offset) / left);
+  result.push(forecasts.slice(offset, offset + size));
+  offset += size;
+ }
+ return result;
+}
+
 const fullWeek = typeof matchMedia === 'function' && matchMedia('(min-width:1152px)');
 const halfWeek = typeof matchMedia === 'function' && matchMedia('(min-width:700px)');
 let trendSource;
@@ -566,7 +774,8 @@ function layoutWeek() {
  if (!trendSource) return;
  const {forecasts, years, status} = trendSource;
  const area = $('weekTrend'), scale = trendScale(forecasts);
- const perRow = fullWeek.matches ? 7 : halfWeek.matches ? 4 : 1;
+ const width = area.clientWidth || (fullWeek.matches ? 1080 : 640);
+ const perRow = halfWeek.matches ? Math.max(4, Math.floor(width / 125)) : 1;
  const count = forecasts.filter(d => d.normal).length;
  const legend = $('historyKey');
  legend.textContent = count ? historyLabel : status === 'loading' ? 'Loading averages…' : 'Averages unavailable';
@@ -578,9 +787,9 @@ function layoutWeek() {
   for (const {label} of dayParts) labels.append(element('span','',label));
   area.append(labels);
  }
- for (let i = 0; i < forecasts.length; i += perRow) {
-  const dates = forecasts.slice(i, i + perRow);
+ for (const dates of forecastRows(forecasts, perRow)) {
   const row = element('div','trend-row');
+  if (width / dates.length < 156) row.setAttribute('data-compact','');
   row.style.setProperty('--dates', dates.length);
   const heads = element('div','trend-heads'), details = element('div','trend-details');
   for (const day of dates) {
@@ -591,17 +800,23 @@ function layoutWeek() {
   area.append(row);
  }
 }
-for (const media of [fullWeek, halfWeek]) {
- if (media) media.addEventListener('change', layoutWeek);
+if (typeof ResizeObserver === 'function') {
+ let lastWidth;
+ new ResizeObserver(([entry]) => {
+  const width = entry.contentRect.width;
+  if (width === lastWidth) return;
+  lastWidth = width;
+  layoutWeek();
+ }).observe($('weekTrend'));
+} else {
+ for (const media of [fullWeek, halfWeek]) {
+  if (media) media.addEventListener('change', layoutWeek);
+ }
 }
 
 function drawWeekForecast(daily, hourly, averages = null, years = '', status = 'unavailable') {
- const graph = $('weekGraph'), days = $('days');
- graph.replaceChildren();
- days.replaceChildren();
-
  const index = new Map((hourly?.time || []).map((time, i) => [time, i]));
- const forecasts = (daily?.time || []).slice(0, 7).map((date, i) => ({
+ const forecasts = (daily?.time || []).slice(0, maxForecastDays).map((date, i) => ({
   date, day: i === 0 ? 'Today' : dayLabel(date),
   high: number(daily.temperature_2m_max?.[i]),
   low: number(daily.temperature_2m_min?.[i]),
@@ -610,13 +825,26 @@ function drawWeekForecast(daily, hourly, averages = null, years = '', status = '
   normal: validAverage(averages?.[date.slice(5)]) ? averages[date.slice(5)] : null,
   parts: index.size ? getDayParts(date, hourly, index) : null
  }));
- const count = forecasts.length;
+ const location = $('location').textContent;
+ if (datePicker.open && (location !== availableForecast?.location || forecasts[0]?.date !== availableForecast?.forecasts[0]?.date)) datePicker.close();
+ availableForecast = {forecasts, location, years, status};
+ renderForecastRange();
+}
+
+function renderForecastRange() {
+ const graph = $('weekGraph'), days = $('days');
+ graph.replaceChildren();
+ days.replaceChildren();
+ $('extraDays').replaceChildren();
+ const forecasts = selectedDates();
+ updateRangeHeading(forecasts);
  const hasParts = forecasts.some(d => d.parts?.some(p => p.temp !== null));
  const temps = forecasts.flatMap(d => [d.high, d.low]).filter(n => n !== null);
  $('weekChart').hidden = $('weekLegend').hidden = hasParts;
  $('weekTrend').hidden = $('trendLegend').hidden = !hasParts;
- const source = {forecasts, temps, location:$('location').textContent, years, status};
+ const source = {...availableForecast, forecasts, temps};
  trendSource = hasParts ? source : null;
+ if (!hasParts) source.forecasts = forecasts.map(day => ({...day, parts:null}));
  setWeekCopySource(hasParts || temps.length ? source : null);
  if (hasParts) {
   layoutWeek();
@@ -624,7 +852,18 @@ function drawWeekForecast(daily, hourly, averages = null, years = '', status = '
  }
  // Keep the daily chart available if the provider has no hourly detail.
  $('weekTrend').replaceChildren();
- for (const day of forecasts) day.parts = null;
+ const [first = [], second] = forecastRows(forecasts, 7);
+ drawDailyRow(graph, days, first, temps);
+ if (second) {
+  const plot = svg('svg', {class:'week-graph', role:'img'});
+  const labels = element('div','week-days');
+  drawDailyRow(plot, labels, second, temps);
+  $('extraDays').append(plot, labels);
+ }
+}
+
+function drawDailyRow(graph, days, forecasts, temps) {
+ const count = forecasts.length;
  graph.style.display = temps.length ? '' : 'none';
  days.style.setProperty('--count', count || 1);
  if (!temps.length) {
@@ -704,13 +943,16 @@ function weekPlot(forecasts, temps, width, height) {
 }
 
 // Draw at 2x resolution even when copying from a narrow screen.
+const pngRowHeight = 360;
 async function forecastPng(source) {
  const {forecasts, location, kind} = source;
  const hourly = kind === 'hourly';
  const canvas = document.createElement('canvas');
  const detailed = !hourly && forecasts.some(day => day.parts);
  const width = detailed ? 1260 : 840;
- const height = hourly ? 104 + 226 * Math.ceil(forecasts.length / 12) : detailed ? 470 : 450;
+ const rows = hourly ? null : forecastRows(forecasts, 7);
+ const height = hourly ? 104 + 226 * Math.ceil(forecasts.length / 12)
+  : (detailed ? 470 : 450) + (rows.length - 1) * pngRowHeight;
  canvas.width = width * 2;
  canvas.height = height * 2;
  const ctx = canvas.getContext('2d');
@@ -735,7 +977,7 @@ async function forecastPng(source) {
  text(location, 30, 42, '600 23px', ink, 570);
  text(forecasts.length + (hourly ? '-hour forecast' : '-day forecast') + '  ·  ' + range, 30, 68, '15px', muted);
  ctx.lineCap = 'round';
- const painter = {ctx, line, text, colours, muted, ink, width};
+ const painter = {ctx, line, text, colours, muted, ink, width, rows};
  if (hourly) drawHoursPng(source, painter);
  else if (detailed) drawTrendPng(source, painter);
  else drawWeekPng(source, painter);
@@ -745,7 +987,21 @@ async function forecastPng(source) {
  }, 'image/png'));
 }
 
-function drawWeekPng({forecasts, temps}, {ctx, line, text, colours, muted, width}) {
+// Keep the same label spacing in copies of long ranges, regardless of the screen size.
+function paintDayRows({ctx, line, width, rows}, top, drawRow) {
+ ctx.translate(28, top);
+ ctx.textAlign = 'center';
+ rows.forEach((days, index) => {
+  if (index) {
+   line(`M 0 ${430 - top} H ${width - 56}`, '#e3e7e5');
+   ctx.translate(0, pngRowHeight);
+  }
+  drawRow(days);
+ });
+}
+
+function drawWeekPng({temps}, painter) {
+ const {ctx, line, text, colours, muted, width} = painter;
  const plotWidth = width - 56;
  ctx.save();
  ctx.translate(width - 840, 0);
@@ -756,41 +1012,42 @@ function drawWeekPng({forecasts, temps}, {ctx, line, text, colours, muted, width
  text('°C', 792, 53, '600 15px');
  ctx.restore();
 
- ctx.translate(28, 88);
- const {fills, lines, columns} = weekPlot(forecasts, temps, plotWidth, 212);
- ctx.fillStyle = '#f1f5f4';
- for (const d of fills) ctx.fill(new Path2D(d));
- ctx.setLineDash([3, 5]);
- for (const {x} of columns) line(`M ${x} 12 V 200`, '#e8ebe9');
- ctx.setLineDash([]);
- for (const {key, d} of lines) line(d, colours[key], 2.5);
- line(`M 0 225 H ${plotWidth}`, '#e9ece9');
- ctx.textAlign = 'center';
- columns.forEach(({x, dots}, i) => {
-  for (const {key, y, label} of dots) {
-   ctx.beginPath();
-   ctx.arc(x, y, 4.8, 0, 2 * Math.PI);
-   ctx.fillStyle = colours[key];
-   ctx.fill();
-   ctx.lineWidth = 1.5;
-   ctx.strokeStyle = '#fff';
-   ctx.stroke();
-   const high = key === 'high';
-   text(label, x, y + (high ? -13 : 26), '600 18px', high ? '#a25226' : '#396b83');
-  }
-  const day = forecasts[i];
-  text(dayLabel(day.date) + ' ' + dateOf(day).getUTCDate(), x, 255, '600 16px');
-  ctx.font = '28px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
-  ctx.fillText(weather(day.code)[1], x, 293);
-  text(Number.isFinite(day.rain) ? precipLabel(day.rain) + ' precip.' : '—', x, 319, '14px', muted);
+ paintDayRows(painter, 88, forecasts => {
+  const {fills, lines, columns} = weekPlot(forecasts, temps, plotWidth, 212);
+  ctx.fillStyle = '#f1f5f4';
+  for (const d of fills) ctx.fill(new Path2D(d));
+  ctx.setLineDash([3, 5]);
+  for (const {x} of columns) line(`M ${x} 12 V 200`, '#e8ebe9');
+  ctx.setLineDash([]);
+  for (const {key, d} of lines) line(d, colours[key], 2.5);
+  line(`M 0 225 H ${plotWidth}`, '#e9ece9');
+  columns.forEach(({x, dots}, i) => {
+   for (const {key, y, label} of dots) {
+    ctx.beginPath();
+    ctx.arc(x, y, 4.8, 0, 2 * Math.PI);
+    ctx.fillStyle = colours[key];
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#fff';
+    ctx.stroke();
+    const high = key === 'high';
+    text(label, x, y + (high ? -13 : 26), '600 18px', high ? '#a25226' : '#396b83');
+   }
+   const day = forecasts[i];
+   text(dayLabel(day.date) + ' ' + dateOf(day).getUTCDate(), x, 255, '600 16px');
+   ctx.font = '28px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+   ctx.fillText(weather(day.code)[1], x, 293);
+   text(Number.isFinite(day.rain) ? precipLabel(day.rain) + ' precip.' : '—', x, 319, '14px', muted);
+  });
  });
  text('Weather data by Open-Meteo', plotWidth / 2, 345, '12px', muted);
 }
 
-function drawTrendPng({forecasts}, {ctx, line, text, colours, muted, width}) {
+function drawTrendPng({forecasts}, painter) {
+ const {ctx, line, text, colours, muted, width} = painter;
  const hasAverage = forecasts.some(d => d.normal);
- const plotWidth = width - 56, step = plotWidth / forecasts.length;
- const {points, lines, bands} = trendPlot(forecasts, plotWidth, 205);
+ const plotWidth = width - 56;
+ const scale = trendScale(forecasts);
  line('M 791 44 H 812', colours.high, 3);
  text('Forecast °C', 822, 49, '500 15px', muted);
  if (hasAverage) {
@@ -803,42 +1060,50 @@ function drawTrendPng({forecasts}, {ctx, line, text, colours, muted, width}) {
  } else {
   text('Historical range unavailable', 952, 49, '14px', muted);
  }
- ctx.translate(28, 143);
- ctx.textAlign = 'center';
- for (const {area, edges} of bands) {
-  ctx.fillStyle = bandColour;
-  ctx.fill(new Path2D(area));
-  line(edges, edgeColour);
- }
- for (let i=1; i<forecasts.length; i++) line(`M ${i*step} -50 V 274`, '#e3e7e5');
- for (const path of lines) line(path, colours.high, 2.5);
- forecasts.forEach((day, i) => {
-  const x = step * (i + 0.5);
-  text(dayLabel(day.date) + ' ' + dateLabel(day), x, -25, '600 16px');
- });
- const parts = forecasts.flatMap(d => d.parts);
- points.forEach(({x,y,label},i) => {
-  const p = parts[i];
-  if (y !== null) {
-   ctx.beginPath();
-   ctx.arc(x, y, 4.6, 0, 2*Math.PI);
-   ctx.fillStyle = colours.high;
-   ctx.fill();
-   ctx.lineWidth = 1.5;
-   ctx.strokeStyle = '#fff';
-   ctx.stroke();
+ paintDayRows(painter, 143, days => {
+  const step = plotWidth / days.length;
+  const {points, lines, bands} = trendPlot(days, plotWidth, 205, scale, forecasts);
+  // Clip the shared historical curve at the first and last dates in this row.
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, plotWidth, 205);
+  ctx.clip();
+  for (const {area, edges} of bands) {
+   ctx.fillStyle = bandColour;
+   ctx.fill(new Path2D(area));
+   line(edges, edgeColour);
   }
-  const ty = (y ?? 102) - 13;
-  ctx.font = '600 16px Inter, system-ui, sans-serif';
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = '#fff';
-  ctx.strokeText(label, x, ty);
-  text(label, x, ty, '600 16px', '#a25226');
-  text(p.label, x, 215, '500 12px', muted, plotWidth / parts.length - 3);
-  ctx.font = '22px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
-  ctx.fillText(partIcon(p)[1], x, 244);
-  text(precipLabel(p.rain), x, 268, '12px', muted);
+  ctx.restore();
+  for (let i=1; i<days.length; i++) line(`M ${i*step} -50 V 274`, '#e3e7e5');
+  for (const path of lines) line(path, colours.high, 2.5);
+  days.forEach((day, i) => {
+   const x = step * (i + 0.5);
+   text(dayLabel(day.date) + ' ' + dateLabel(day), x, -25, '600 16px');
+  });
+  const parts = days.flatMap(d => d.parts);
+  points.forEach(({x,y,label},i) => {
+   const p = parts[i];
+   if (y !== null) {
+    ctx.beginPath();
+    ctx.arc(x, y, 4.6, 0, 2*Math.PI);
+    ctx.fillStyle = colours.high;
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#fff';
+    ctx.stroke();
+   }
+   const ty = (y ?? 102) - 13;
+   ctx.font = '600 16px Inter, system-ui, sans-serif';
+   ctx.lineJoin = 'round';
+   ctx.lineWidth = 4;
+   ctx.strokeStyle = '#fff';
+   ctx.strokeText(label, x, ty);
+   text(label, x, ty, '600 16px', '#a25226');
+   text(p.label, x, 215, '500 12px', muted, plotWidth / parts.length - 3);
+   ctx.font = '22px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+   ctx.fillText(partIcon(p)[1], x, 244);
+   text(precipLabel(p.rain), x, 268, '12px', muted);
+  });
  });
  text('Chance of precipitation (%)     ·     Weather data by Open-Meteo' +
   (hasAverage ? ' · ERA5-Land averages' : ''), plotWidth/2, 306, '13px', muted);
@@ -937,8 +1202,8 @@ const setHoursCopySource = setupCopy($('copyHours'), $('hoursStatus'), $('hoursH
 
 async function load(query){$('searchButton').disabled=true;$('message').className='';$('message').textContent='Loading forecast…';try{
 const geoRes=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(query)+'&count=1&language=en&format=json');if(!geoRes.ok)throw Error('Location search unavailable.');const geo=await geoRes.json();if(!geo.results?.length)throw Error('Location not found. Try a city and country.');const place=geo.results[0];
-// The last night of the seven-day chart needs the first hour of day eight.
-const params=new URLSearchParams({latitude:place.latitude,longitude:place.longitude,timezone:'auto',forecast_days:'8',current:'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m',hourly:'temperature_2m,precipitation_probability,weather_code,is_day',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max'});
+// Include the midnight after the final selectable evening.
+const params=new URLSearchParams({latitude:place.latitude,longitude:place.longitude,timezone:'auto',forecast_days:String(maxForecastDays + 1),current:'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m',hourly:'temperature_2m,precipitation_probability,weather_code,is_day',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max'});
 const res=await fetch('https://api.open-meteo.com/v1/forecast?'+params);if(!res.ok)throw Error('Forecast service unavailable.');const data=await res.json();const c=data.current;const w=weather(c.weather_code);
 $('location').textContent=[place.name,place.admin1,place.country].filter(Boolean).join(', ');$('temperature').textContent=round(c.temperature_2m)+'°';$('condition').textContent=w[0];$('symbol').textContent=w[1];$('feels').textContent=round(c.apparent_temperature)+'°C';$('humidity').textContent=round(c.relative_humidity_2m)+'%';$('wind').textContent=round(c.wind_speed_10m)+' km/h';$('precip').textContent=c.precipitation+' mm';$('updated').textContent='Current conditions';
 drawHourlyForecast(data.hourly, c.time);
