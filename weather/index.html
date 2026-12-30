@@ -246,8 +246,61 @@
  .trend-row[data-compact] .part-icon{font-size:18px}
  .trend-row[data-compact] .trend-date{font-size:12px}
 }
-</style><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="apple-touch-icon" href="./icon.svg"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Weather"></head>
-<body><main class="wrap"><header><h1>Weather<span style="color:#aaa">.</span></h1><form class="search" id="search"><input id="city" aria-label="Search city" placeholder="Search a city" value="Toronto" required><button id="searchButton">Search</button></form></header><p id="message" role="status" aria-live="polite">Loading forecast…</p><div id="forecast" hidden><section class="panel current-panel" aria-label="Current conditions"><div class="hero"><div><div class="location" id="location"></div><div class="temp" id="temperature"></div><div class="condition" id="condition"></div><p class="muted" id="updated"></p></div><div class="symbol" id="symbol" aria-hidden="true"></div></div><div class="stats"><div class="stat"><span>Feels like</span><strong id="feels"></strong></div><div class="stat"><span>Humidity</span><strong id="humidity"></strong></div><div class="stat"><span>Wind</span><strong id="wind"></strong></div><div class="stat"><span>Precipitation</span><strong id="precip"></strong></div></div></section>
+</style><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="apple-touch-icon" href="./icon.svg"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Weather"><link rel="stylesheet" href="./indoor.css"><script defer src="./indoor.js"></script></head>
+<body><main class="wrap"><header><div class="weather-heading"><h1>Weather<span style="color:#aaa">.</span></h1>
+<nav class="weather-mode" aria-label="Weather views" hidden>
+  <a id="forecast-open" href="#outdoor" aria-current="page">Forecast</a>
+  <a id="indoor-open" href="#indoor">Indoor</a>
+</nav></div><form class="search" id="search"><input id="city" aria-label="Search city" placeholder="Search a city" value="Toronto" required><button id="searchButton">Search</button></form></header>
+<section id="indoor-view" aria-label="Indoor monitoring" hidden>
+  <div class="in-bar" id="indoor-tools" hidden>
+    <div><h2>Indoor sensors</h2><p id="indoor-summary"></p></div>
+    <div class="in-actions">
+      <button class="in-light" type="button" id="indoor-refresh">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 5v5h-5M4 19v-5h5M20 10a8.1 8.1 0 0 0-15-2M4 14a8.1 8.1 0 0 0 15 2"/></svg> Refresh
+      </button>
+      <button id="indoor-add" type="button"><span aria-hidden="true">＋</span> Add sensor</button>
+    </div>
+  </div>
+  <p id="indoor-notice" role="status"></p>
+  <section class="in-setup" id="indoor-setup" aria-labelledby="indoor-title" hidden>
+    <form id="indoor-form" autocomplete="off" novalidate>
+      <div class="in-brand">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 14V5a3 3 0 1 1 6 0v9a5 5 0 1 1-6 0Z M9 9v8m8-10c1.5 1 1.5 3 0 4m2.8-7c3 3 3 7 0 10"/><circle cx="9" cy="17.5" r="1.2"/></svg>
+        UbiBot
+      </div>
+      <h2 id="indoor-title">Connect a sensor</h2>
+      <p class="in-intro">See the latest room temperature and humidity with your free UbiBot account.</p>
+      <label for="indoor-name">Room name <span>Optional</span></label>
+      <input id="indoor-name" placeholder="e.g. Unit 1 lounge" maxlength="60" autocomplete="off">
+      <label for="indoor-channel">Channel ID</label>
+      <input id="indoor-channel" required type="text" inputmode="numeric" placeholder="Numeric ID from UbiBot" autocomplete="off" spellcheck="false" maxlength="24">
+      <label for="indoor-key">Read API Key</label>
+      <input id="indoor-key" type="password" required placeholder="Paste the read-only key" maxlength="160" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="indoor-privacy">
+      <label class="in-choice"><input type="checkbox" id="indoor-remember">Remember on this browser</label>
+      <p class="in-small" id="indoor-privacy">The key goes directly to UbiBot. Only remember it on a private device. Anyone using this browser profile can access saved sensors.</p>
+      <p role="alert" id="indoor-error"></p>
+      <div class="in-actions">
+        <button type="submit" id="indoor-save">Connect sensor</button>
+        <button type="button" id="indoor-cancel" class="in-light" hidden>Cancel</button>
+        <button type="button" id="indoor-remove" class="in-remove" hidden>Remove</button>
+      </div>
+    </form>
+    <aside>
+      <h3>Where to find your key</h3>
+      <ol>
+        <li>Open <strong>Data Warehouse</strong> in the UbiBot console and select your sensor.</li>
+        <li>Copy the <strong>Channel ID</strong> shown above the serial number.</li>
+        <li>Open <strong>API Keys</strong> and select <strong>Read API Key</strong>. Create a read key if needed, then copy it here.</li>
+      </ol>
+      <a href="https://console.ubibot.com/" rel="noopener noreferrer" target="_blank">Open UbiBot console <span aria-hidden="true">↗</span></a>
+      <p class="in-small">Keep your channel private. Never use your write key, account key or password here.</p>
+    </aside>
+  </section>
+  <div id="indoor-grid"></div>
+  <p class="in-note" id="indoor-note" hidden>Checks UbiBot every 5 minutes while Indoor is open. Reading times reflect the sensor’s last measurements. Readings older than 30 minutes are flagged.</p>
+</section>
+<div id="outdoor-view"><p id="message" role="status" aria-live="polite">Loading forecast…</p><div id="forecast" hidden><section class="panel current-panel" aria-label="Current conditions"><div class="hero"><div><div class="location" id="location"></div><div class="temp" id="temperature"></div><div class="condition" id="condition"></div><p class="muted" id="updated"></p></div><div class="symbol" id="symbol" aria-hidden="true"></div></div><div class="stats"><div class="stat"><span>Feels like</span><strong id="feels"></strong></div><div class="stat"><span>Humidity</span><strong id="humidity"></strong></div><div class="stat"><span>Wind</span><strong id="wind"></strong></div><div class="stat"><span>Precipitation</span><strong id="precip"></strong></div></div></section>
 <section class="panel forecast-panel" aria-labelledby="hours-heading">
  <div class="forecast-heading">
   <div>
@@ -309,7 +362,7 @@
   Press and hold or right-click the image to copy it. <a id="saveWeek" hidden download="forecast.png">Save PNG</a>
   <img id="weekPreview" alt="Selected forecast for copying or saving">
  </div>
-</section></div><p class="foot">Weather data from <a href="https://open-meteo.com/">Open-Meteo</a> · Historical averages calculated from ERA5-Land · Temperatures in °C · Wind in km/h · Forecasts are estimates.</p></main>
+</section></div><p class="foot">Weather data from <a href="https://open-meteo.com/">Open-Meteo</a> · Historical averages calculated from ERA5-Land · Temperatures in °C · Wind in km/h · Forecasts are estimates.</p></div></main>
 <script>
 const $=id=>document.getElementById(id);
 const descriptions={0:['Clear sky','☀️'],1:['Mostly clear','🌤️'],2:['Partly cloudy','⛅'],3:['Cloudy','☁️'],45:['Fog','🌫️'],48:['Fog','🌫️'],51:['Light drizzle','🌦️'],53:['Drizzle','🌦️'],55:['Heavy drizzle','🌧️'],56:['Freezing drizzle','🌧️'],57:['Freezing drizzle','🌧️'],61:['Light rain','🌦️'],63:['Rain','🌧️'],65:['Heavy rain','🌧️'],66:['Freezing rain','🌧️'],67:['Freezing rain','🌧️'],71:['Light snow','🌨️'],73:['Snow','❄️'],75:['Heavy snow','❄️'],77:['Snow grains','🌨️'],80:['Rain showers','🌦️'],81:['Rain showers','🌧️'],82:['Heavy showers','🌧️'],85:['Snow showers','🌨️'],86:['Snow showers','❄️'],95:['Thunderstorm','⛈️'],96:['Thunderstorm','⛈️'],99:['Thunderstorm','⛈️']};
