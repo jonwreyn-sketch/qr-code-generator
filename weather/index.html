@@ -246,7 +246,7 @@
  .trend-row[data-compact] .part-icon{font-size:18px}
  .trend-row[data-compact] .trend-date{font-size:12px}
 }
-</style><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="apple-touch-icon" href="./icon.svg"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Weather"><link rel="stylesheet" href="./indoor.css"><script defer src="./indoor.js"></script></head>
+</style><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="apple-touch-icon" href="./icon.svg"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Weather"><link rel="stylesheet" href="./indoor.css"><script defer src="./indoor.js?v=2"></script></head>
 <body><main class="wrap"><header><div class="weather-heading"><h1>Weather<span style="color:#aaa">.</span></h1>
 <nav class="weather-mode" aria-label="Weather views" hidden>
   <a id="forecast-open" href="#outdoor" aria-current="page">Forecast</a>
@@ -274,9 +274,9 @@
       <label for="indoor-name">Room name <span>Optional</span></label>
       <input id="indoor-name" placeholder="e.g. Unit 1 lounge" maxlength="60" autocomplete="off">
       <label for="indoor-channel">Channel ID</label>
-      <input id="indoor-channel" required type="text" inputmode="numeric" placeholder="Numeric ID from UbiBot" autocomplete="off" spellcheck="false" maxlength="24">
-      <label for="indoor-key">Read API Key</label>
-      <input id="indoor-key" type="password" required placeholder="Paste the read-only key" maxlength="160" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="indoor-privacy">
+      <input id="indoor-channel" required type="text" inputmode="numeric" placeholder="Numeric ID from UbiBot" autocomplete="off" spellcheck="false" maxlength="64">
+      <label for="indoor-key">Read API Key <span id="indoor-length"></span></label>
+      <input id="indoor-key" type="password" required placeholder="Paste the read-only key" maxlength="256" autocomplete="off" spellcheck="false" autocapitalize="none" autocorrect="off" aria-describedby="indoor-privacy indoor-error">
       <label class="in-choice"><input type="checkbox" id="indoor-remember">Remember on this browser</label>
       <p class="in-small" id="indoor-privacy">The key goes directly to UbiBot. Only remember it on a private device. Anyone using this browser profile can access saved sensors.</p>
       <p role="alert" id="indoor-error"></p>
@@ -291,7 +291,7 @@
       <ol>
         <li>Open <strong>Data Warehouse</strong> in the UbiBot console and select your sensor.</li>
         <li>Copy the <strong>Channel ID</strong> shown above the serial number.</li>
-        <li>Open <strong>API Keys</strong> and select <strong>Read API Key</strong>. Create a read key if needed, then copy it here.</li>
+        <li>Open <strong>API Keys</strong> and select <strong>Read API Key</strong>. Copy the full key. If the list is empty, create a read key first.</li>
       </ol>
       <a href="https://console.ubibot.com/" rel="noopener noreferrer" target="_blank">Open UbiBot console <span aria-hidden="true">↗</span></a>
       <p class="in-small">Keep your channel private. Never use your write key, account key or password here.</p>

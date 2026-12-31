@@ -8,6 +8,11 @@
   const interval = 5 * 60_000;
   const validID = id => /^[1-9][0-9]{0,18}$/.test(id);
   const validKey = value => /^[a-zA-Z0-9._~-]{8,160}$/.test(value);
+  // Copying from a narrow console table can introduce whitespace or invisible
+  // direction marks. Keep key case and punctuation exactly as supplied.
+  const clean = value => value.replace(/[\s\u00ad\u200b-\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff]/gu, '');
+  const readID = value => clean(value).replace(/^channelid[:=]/i, '').replace(/^0+(?=\d)/, '');
+  const readKey = value => clean(value).replace(/^read(?:api)?key[:=]/i, '');
   let editing = null, saving = false, loaded = false, checking = false;
   const active = () => !view.hidden && !document.hidden;
 
@@ -83,11 +88,73 @@
     if (!Number.isFinite(value) || value < min || value > max) return null;
     return {value, at:timestamp(data.created_at)};
   }
-  class ConnectionError extends Error {}
+  class ConnectionError extends Error {
+    constructor(message, ref, field = null) {
+      super(message + ' (' + ref + ')');
+      this.field = field;
+    }
+  }
   const problemText = err => err instanceof ConnectionError ? err.message :
-    'Couldn’t reach UbiBot. Check your connection and try again.';
+    'Couldn’t reach UbiBot. Check your connection and try again. (NETWORK)';
+
+  // Never copy the API response, URL, or error description into the page.
+  // Only locally defined categories and the numeric HTTP status are safe to show.
+  function rejected(status, body) {
+    const code = String(body?.errorCode || body?.error_code || '').trim().toLowerCase();
+    const error = (type, message, field) => new ConnectionError(message, type + '-' + status, field);
+    if (status === 429 || ['request_too_fast','over_limit','too_many_requests'].includes(code)) {
+      return error('LIMIT', 'UbiBot’s request limit was reached. Wait a few minutes and try again.');
+    }
+    if (code === 'invalid_channel_id' || code === 'channel_not_found') {
+      return error('ID', 'UbiBot couldn’t find that Channel ID. Copy the number above Serial Number in Data Warehouse.', channel);
+    }
+    if (code === 'invalid_read_key' || code === 'invalid_api_key') {
+      return error(code === 'invalid_read_key' ? 'READ' : 'KEY',
+        'UbiBot rejected the key for this channel. Copy a full key from Read API Key, or create a new read key for this sensor.', key);
+    }
+    if (code === 'permission_denied_force_log_off') {
+      return error('LOGIN', 'UbiBot rejected the credentials. Sign in to the console again and copy a current read key for this sensor.', key);
+    }
+    if (code === 'account_require_verify') {
+      return error('VERIFY', 'UbiBot needs account verification. Sign in to the console to finish activation.');
+    }
+    if (code === 'low_balance') {
+      return error('PLAN', 'UbiBot returned a balance warning for this request. Check the channel plan before changing any keys.');
+    }
+    if (code === 'invalid_format' || code === 'missing_data') {
+      return error('REQUEST', 'UbiBot reported a missing or incorrectly formatted input. Paste just the Channel ID and the full read key.');
+    }
+    if (status === 403 && !body) {
+      return error('BLOCKED', 'The request was blocked without a UbiBot error message. Try again on a different network.');
+    }
+    if (status === 401 || status === 403 || code === 'permission_denied') {
+      return error('ACCESS', 'UbiBot denied access. Check that this channel has an active read key and that your account can access it.');
+    }
+    if (status === 404) return error('PATH', 'The UbiBot address was unavailable. Try again later.');
+    if (status >= 500) return error('SERVICE', 'UbiBot is temporarily unavailable. Please try again later.');
+    return error('RESPONSE', 'UbiBot returned an unexpected response. Try again, then share only the error code if it continues.');
+  }
+
+  function decodeChannel(data, id) {
+    // A single-channel request can return "channel" or a "channels" list.
+    // Always match by ID, even if the response contains only one device.
+    const candidates = [data?.channel, data?.channels].flat().filter(c => c && typeof c === 'object');
+    if (!candidates.some(c => c.channel_id != null)) {
+      throw new ConnectionError('UbiBot did not return an identifiable sensor.', 'FORMAT');
+    }
+    const record = candidates.find(c => String(c.channel_id).trim() === id);
+    if (!record) throw new ConnectionError('UbiBot returned a different sensor. Check the Channel ID.', 'MISMATCH', channel);
+    const values = asObject(record.last_values);
+    const temperature = measurement(values.field1, -100, 150);
+    const humidity = measurement(values.field2, 0, 100);
+    if (!temperature && !humidity) {
+      throw new ConnectionError('No temperature or humidity reading yet. Sync the sensor in UbiBot, then try again.', 'NO-DATA');
+    }
+    return {temperature, humidity, sync:timestamp(record.last_entry_date), net:String(record.net)};
+  }
   async function readSensor({id, token}) {
-    if (!validID(id) || !validKey(token)) throw new ConnectionError('Check the Channel ID and Read API Key.');
+    if (!validID(id)) throw new ConnectionError('Enter a numeric Channel ID.', 'ID', channel);
+    if (!validKey(token)) throw new ConnectionError('Paste the full Read API Key.', 'KEY', key);
     const url = new URL('https://webapi.ubibot.com/channels/' + id);
     url.searchParams.set('api_key', token);
     const controller = new AbortController();
@@ -98,25 +165,13 @@
         referrerPolicy:'no-referrer', redirect:'error'
       });
       const data = await reply.json().catch(() => null);
-      const code = String(data?.errorCode || '').toLowerCase();
-      if (reply.status === 429 || /limit|too_fast|too_many/.test(code)) {
-        throw new ConnectionError('UbiBot’s request limit was reached. Wait a few minutes and try again.');
+      if (!reply.ok || !data || (data.result != null && data.result !== 'success') || (data.result == null && (data.errorCode || data.error_code))) {
+        throw rejected(reply.status, data);
       }
-      if ([401,403,404].includes(reply.status) || /key|channel|permission|auth/.test(code)) {
-        throw new ConnectionError('Check the Channel ID and Read API Key. Both must belong to this sensor.');
-      }
-      if (!reply.ok || data?.result !== 'success') {
-        throw new ConnectionError('Unable to read this channel. Check the read key or try again later.');
-      }
-      const record = data.channels?.find?.(s => String(s?.channel_id) === id);
-      if (!record) throw new ConnectionError('The returned channel doesn’t match. Check the Channel ID.');
-      const values = asObject(record.last_values);
-      const temperature = measurement(values.field1, -100, 150);
-      const humidity = measurement(values.field2, 0, 100);
-      if (!temperature && !humidity) {
-        throw new ConnectionError('No temperature or humidity reading yet. Sync the sensor in UbiBot, then try again.');
-      }
-      return {temperature, humidity, sync:timestamp(record.last_entry_date), net:String(record.net)};
+      return decodeChannel(data, id);
+    } catch (err) {
+      if (controller.signal.aborted) throw new ConnectionError('UbiBot took too long to respond. Try again.', 'TIMEOUT');
+      throw err;
     } finally { clearTimeout(limit); }
   }
 
@@ -230,6 +285,7 @@
     editing = null;
     form.reset();
     key.value = '';
+    el('length').textContent = '';
     for (const input of [key, channel, name]) input.removeAttribute('aria-invalid');
     el('error').textContent = '';
     setup.hidden = true;
@@ -277,16 +333,27 @@
     else if (active()) el('add').focus({preventScroll:true});
   }
 
+  form.addEventListener('input', event => {
+    event.target.removeAttribute('aria-invalid');
+    el('error').textContent = '';
+    if (event.target === key) {
+      const n = readKey(key.value).length;
+      el('length').textContent = n ? n + ' characters' : '';
+    }
+  });
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (saving) return;
     el('error').textContent = '';
     for (const input of [channel, key, name]) input.removeAttribute('aria-invalid');
-    const id = channel.value.trim();
-    const token = key.value.trim() || editing?.token || '';
+    const id = readID(channel.value);
+    const token = key.value ? readKey(key.value) : (editing?.token || '');
     if (!validID(id)) return formError('Enter a numeric Channel ID from UbiBot.', channel);
     if (editing && id !== editing.id) return formError('Add a new sensor to change the Channel ID.', channel);
     if (!editing && sensors.has(id)) return formError('This sensor is already connected. Edit it to update the key or room name.', channel);
+    if (/[*•…]/.test(token) || token.includes('...')) {
+      return formError('The key looks masked or incomplete. Copy the full Read API Key using the console’s copy button.', key);
+    }
     if (!validKey(token)) return formError('Paste only the Read API Key from this sensor’s API Keys tab.', key);
     const label = name.value.trim() || 'Channel ' + id;
     if (label.includes(token)) return formError('Use a room name without the API key.', name);
@@ -312,6 +379,7 @@
       finish();
     } catch (err) {
       formError(problemText(err));
+      if (err instanceof ConnectionError && err.field) err.field.setAttribute('aria-invalid','true');
     } finally {
       busy(false);
       if (view.hidden) resetForm();
